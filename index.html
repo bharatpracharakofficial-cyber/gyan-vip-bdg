@@ -1,17 +1,14 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
- <link rel="manifest" href="manifest.json">
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
-  }
-</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Gyan VIP BDG - Mini Overlay Pro</title>
+<title>Gyan VIP BDG</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://bdg521.com">
+<link rel="dns-prefetch" href="https://bdg521.com">
 <style>
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0;
     padding: 0;
@@ -23,7 +20,7 @@
     overflow: hidden;
   }
 
-  /* पीछे पूरी स्क्रीन पर BDG वेबसाइट */
+  /* पीछे BDG वेबसाइट पहले से लोड रहेगी */
   .bg-frame {
     position: fixed;
     inset: 0;
@@ -41,7 +38,7 @@
     background: #1f2228;
     z-index: 50000;
     overflow-y: auto;
-    padding: 16px 18px 30px;
+    padding: 18px 18px 30px;
     display: flex;
     flex-direction: column;
   }
@@ -51,7 +48,7 @@
     align-items: center;
     margin-bottom: 16px;
   }
-  .brand-logo { font-size: 20px; font-weight: 900; color: #f3c44b; letter-spacing: 0.8px; }
+  .brand-logo { font-size: 20px; font-weight: 900; color: #f3c44b; letter-spacing: 0.6px; }
   .auth-badge {
     font-size: 10px;
     background: #2c313a;
@@ -81,7 +78,7 @@
   .field-label { font-size: 12px; color: #e4e7ec; margin: 10px 0 5px; display: block; font-weight: bold; }
   .input-group { display: flex; gap: 8px; }
   .code-box {
-    width: 60px;
+    width: 58px;
     background: #2c3038;
     border: 1px solid #3f4552;
     border-radius: 10px;
@@ -137,17 +134,16 @@
     line-height: 1.4;
   }
 
-  /* 2. छोटा गोल फ़्लोटिंग लोगो बटन (यह भी खिसक सकेगा) */
+  /* 2. हल्का और तेज़ गोल लोगो बटन */
   .mini-logo {
     position: fixed;
-    top: 160px;
+    top: 180px;
     right: 12px;
-    width: 48px;
-    height: 48px;
+    width: 46px;
+    height: 46px;
     border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #4d3b10, #140f03);
+    background: #2b2108;
     border: 2px solid #ffd166;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.9), 0 0 14px rgba(255,209,102,0.8);
     z-index: 99998;
     display: none;
     flex-direction: column;
@@ -156,35 +152,32 @@
     cursor: move;
     touch-action: none;
     user-select: none;
+    will-change: left, top;
   }
   .mini-logo span { font-size: 7px; font-weight: 900; color: #ffd166; line-height: 1.05; text-align: center; }
 
-  /* 3. मिनी प्रेडिक्शन बॉक्स (अब बैलेंस के नीचे खुलेगा और आसानी से खिसकेगा) */
+  /* 3. हल्का, तेज़ और स्मूद ड्रैग वाला मिनी पैनल */
   .mini-panel {
     position: fixed;
     top: 210px;
     left: 20px;
-    width: 224px;
-    background: rgba(11, 24, 29, 0.96);
+    width: 220px;
+    background: #0b181d;
     border: 1.5px solid #00f5c4;
     border-radius: 14px;
     padding: 7px 8px;
-    box-shadow: 0 10px 26px rgba(0,0,0,0.9), 0 0 16px rgba(0,245,196,0.35);
     z-index: 99999;
     display: none;
     text-align: center;
     touch-action: none;
     user-select: none;
-    transition: box-shadow 0.2s, border-color 0.2s;
+    will-change: left, top;
   }
-
-  /* हाइलाइट मोड ऑन होने पर */
   .mini-panel.highlighted {
     border: 2.5px solid #ffd166 !important;
-    background: rgba(18, 36, 30, 0.98) !important;
-    box-shadow: 0 0 26px rgba(255, 209, 102, 0.95), 0 0 42px rgba(0, 245, 196, 0.7) !important;
+    background: #12241e !important;
+    box-shadow: 0 0 18px rgba(255, 209, 102, 0.85) !important;
   }
-
   .mp-head {
     display: flex;
     justify-content: space-between;
@@ -206,11 +199,7 @@
     font-weight: 900;
     cursor: pointer;
   }
-  .mp-hl.on {
-    background: #ffd166;
-    color: #000;
-    box-shadow: 0 0 8px #ffd166;
-  }
+  .mp-hl.on { background: #ffd166; color: #000; }
   .mp-hide {
     background: #ff4d6d;
     color: #fff;
@@ -221,7 +210,6 @@
     font-weight: 900;
     cursor: pointer;
   }
-
   .mp-controls { display: flex; gap: 3px; margin-bottom: 4px; }
   .mp-chip {
     flex: 1;
@@ -236,7 +224,6 @@
   }
   .mp-chip.on { background: #00f5c4; color: #000; border-color: #7affdf; }
   .mp-chip.on-b { background: #ffd166; color: #000; border-color: #ffe8a3; }
-
   .mp-res {
     background: #061014;
     border: 1px solid #1e4248;
@@ -246,7 +233,6 @@
   }
   .mp-sig { font-size: 20px; font-weight: 900; color: #00f5c4; line-height: 1; letter-spacing: 1.5px; }
   .mp-sub { font-size: 8px; color: #ffd166; margin-top: 2px; font-weight: bold; }
-
   .mp-lvl-row { display: flex; gap: 3px; margin-bottom: 4px; }
   .mp-lvl {
     flex: 1;
@@ -261,7 +247,6 @@
   .mp-lvl.t { background: #00f5c4; color: #000; }
   .mp-lvl.a { background: #ffd166; color: #000; }
   .mp-lvl.d { background: #ff4d6d; color: #fff; }
-
   .mp-fb { display: flex; gap: 3px; align-items: center; }
   .mp-btn {
     flex: 1;
@@ -288,18 +273,18 @@
 </head>
 <body>
 
-  <!-- पीछे हमेशा BDG वेबसाइट खुलेगी -->
-  <iframe class="bg-frame" id="bdgFrame" src="about:blank" title="BDG Game"></iframe>
+  <!-- पीछे BDG वेबसाइट पहले से ही लोड होना शुरू हो जाएगी -->
+  <iframe class="bg-frame" id="bdgFrame" src="https://bdg521.com/#/login" loading="eager" title="BDG Game"></iframe>
 
   <!-- 1. लॉगिन / रजिस्टर गेट -->
   <div class="auth-screen" id="authScreen">
     <div class="auth-top">
       <div class="brand-logo">GYAN VIP BDG</div>
-      <div class="auth-badge">MINI PRO</div>
+      <div class="auth-badge">FAST PRO</div>
     </div>
 
     <div class="auth-heading" id="authTitle">Log in</div>
-    <div class="auth-sub">अंदर ही BDG + छोटा मिनी बॉक्स एक साथ चलेगा</div>
+    <div class="auth-sub">BDG + छोटा मिनी बॉक्स एक साथ तेज़ चलेगा</div>
 
     <div class="auth-tabs">
       <div class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Log in</div>
@@ -312,10 +297,8 @@
         <div class="code-box">+91</div>
         <input type="tel" class="input-box" id="loginPhone" placeholder="मोबाइल नंबर डालें">
       </div>
-
       <label class="field-label">Password</label>
       <input type="password" class="input-box" id="loginPass" placeholder="पासवर्ड डालें">
-
       <button type="button" class="btn-gold" onclick="enterApp(false)">Log in & Start Mini Box</button>
       <button type="button" class="btn-outline" onclick="switchTab('reg')">Register</button>
     </div>
@@ -326,20 +309,17 @@
         <div class="code-box">+91</div>
         <input type="tel" class="input-box" id="regPhone" placeholder="मोबाइल नंबर डालें">
       </div>
-
       <label class="field-label">Set password</label>
       <input type="password" class="input-box" id="regPass" placeholder="नया पासवर्ड">
-
       <label class="field-label">Invite code (वैकल्पिक — हटा भी सकते हैं)</label>
       <input type="text" class="input-box" id="regRef" value="3586424343646" placeholder="खाली छोड़ें या अपना कोड डालें">
       <div class="hint-txt">चाहें तो कोड हटाकर खाली छोड़ सकते हैं।</div>
-
       <button type="button" class="btn-gold" onclick="enterApp(true)">Register & Start Mini Box</button>
       <button type="button" class="btn-outline" onclick="switchTab('login')">Back to Log in</button>
     </div>
 
     <div class="note-box">
-      नोट: यह आपके ऐप का लोकल गेट है; असली BDG लॉगिन पीछे खुलने वाली वेबसाइट में ही करें ताकि आपका मिनी बॉक्स हमेशा स्क्रीन के ऊपर बना रहे।
+      नोट: यह आपके ऐप का लोकल गेट है; असली BDG लॉगिन पीछे खुलने वाली वेबसाइट में ही करें।
     </div>
   </div>
 
@@ -384,6 +364,12 @@
   </div>
 
 <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+
   function switchTab(t) {
     document.getElementById('formLogin').style.display = (t === 'login') ? 'block' : 'none';
     document.getElementById('formReg').style.display = (t === 'reg') ? 'block' : 'none';
@@ -394,14 +380,13 @@
 
   function enterApp(isReg) {
     const refVal = (document.getElementById('regRef').value || '').trim();
-    const url = (isReg && refVal)
-      ? `https://bdg521.com/#/register?invitationCode=${encodeURIComponent(refVal)}`
-      : "https://bdg521.com/#/login";
-    document.getElementById('bdgFrame').src = url;
+    if (isReg && refVal) {
+      document.getElementById('bdgFrame').src = `https://bdg521.com/#/register?invitationCode=${encodeURIComponent(refVal)}`;
+    }
     document.getElementById('authScreen').style.display = 'none';
     const mp = document.getElementById('miniPanel');
     mp.style.display = 'block';
-    mp.style.left = Math.max(10, (window.innerWidth - 224) / 2) + 'px';
+    mp.style.left = Math.max(10, (window.innerWidth - 220) / 2) + 'px';
     mp.style.top = '210px';
     document.getElementById('miniLogo').style.display = 'none';
   }
@@ -414,8 +399,7 @@
   function toggleHighlight() {
     const panel = document.getElementById('miniPanel');
     const btn = document.getElementById('hlBtn');
-    const active = panel.classList.toggle('highlighted');
-    btn.classList.toggle('on', active);
+    btn.classList.toggle('on', panel.classList.toggle('highlighted'));
   }
 
   let modeSec = 60, lastP = "", lvl = 1, zeroMode = "SMALL", pIdx = 0, htRev = false, nums = [];
@@ -487,52 +471,34 @@
     drawLvl();
   }
 
-  // स्मूद ड्रैग (उंगली और माउस दोनों से स्क्रीन में कहीं भी खिसकाने के लिए)
   function makeSmoothDraggable(el, handle, onTap) {
-    let dragging = false, moved = false;
-    let startX = 0, startY = 0, startLeft = 0, startTop = 0;
-
+    let dragging = false, moved = false, startX = 0, startY = 0, startLeft = 0, startTop = 0;
     function start(e) {
       if (e.target.closest('button')) return;
       const pt = e.touches ? e.touches[0] : e;
-      dragging = true;
-      moved = false;
-      startX = pt.clientX;
-      startY = pt.clientY;
+      dragging = true; moved = false;
+      startX = pt.clientX; startY = pt.clientY;
       const rect = el.getBoundingClientRect();
-      startLeft = rect.left;
-      startTop = rect.top;
+      startLeft = rect.left; startTop = rect.top;
     }
-
     function move(e) {
       if (!dragging) return;
       const pt = e.touches ? e.touches[0] : e;
-      const dx = pt.clientX - startX;
-      const dy = pt.clientY - startY;
+      const dx = pt.clientX - startX, dy = pt.clientY - startY;
       if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-      let newLeft = startLeft + dx;
-      let newTop = startTop + dy;
-      const maxLeft = window.innerWidth - el.offsetWidth;
-      const maxTop = window.innerHeight - el.offsetHeight;
-      newLeft = Math.max(0, Math.min(newLeft, maxLeft));
-      newTop = Math.max(0, Math.min(newTop, maxTop));
-      el.style.left = newLeft + 'px';
-      el.style.top = newTop + 'px';
-      el.style.right = 'auto';
-      el.style.transform = 'none';
+      el.style.left = Math.max(0, Math.min(startLeft + dx, window.innerWidth - el.offsetWidth)) + 'px';
+      el.style.top = Math.max(0, Math.min(startTop + dy, window.innerHeight - el.offsetHeight)) + 'px';
+      el.style.right = 'auto'; el.style.transform = 'none';
       if (e.cancelable) e.preventDefault();
     }
-
     function end() {
       if (!dragging) return;
       dragging = false;
       if (!moved && typeof onTap === 'function') onTap();
     }
-
     handle.addEventListener('touchstart', start, { passive: true });
     window.addEventListener('touchmove', move, { passive: false });
     window.addEventListener('touchend', end);
-
     handle.addEventListener('mousedown', start);
     window.addEventListener('mousemove', move);
     window.addEventListener('mouseup', end);
