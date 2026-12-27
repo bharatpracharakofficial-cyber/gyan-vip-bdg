@@ -231,8 +231,42 @@
     padding: 5px 4px;
     margin-bottom: 4px;
   }
-  .mp-sig { font-size: 20px; font-weight: 900; color: #00f5c4; line-height: 1; letter-spacing: 1.5px; }
-  .mp-sub { font-size: 8px; color: #ffd166; margin-top: 2px; font-weight: bold; }
+  .mp-main-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 1px 3px;
+  }
+  .mp-num-badge {
+    font-size: 16px;
+    font-weight: 900;
+    color: #fff;
+    background: #142a30;
+    border: 1px solid #2e5d66;
+    border-radius: 7px;
+    padding: 2px 7px;
+    min-width: 30px;
+  }
+  .mp-sig { font-size: 19px; font-weight: 900; color: #00f5c4; line-height: 1; letter-spacing: 1px; }
+  .mp-col-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 9px;
+    font-weight: 900;
+    background: #142a30;
+    border: 1px solid #2e5d66;
+    border-radius: 7px;
+    padding: 3px 6px;
+  }
+  .mp-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .mp-sub { font-size: 9px; color: #ffd166; margin-top: 4px; font-weight: bold; }
   .mp-lvl-row { display: flex; gap: 3px; margin-bottom: 4px; }
   .mp-lvl {
     flex: 1;
@@ -346,8 +380,15 @@
     </div>
 
     <div class="mp-res">
-      <div class="mp-sig" id="mpSig">SMALL</div>
-      <div class="mp-sub" id="mpSub">#2 • RED • |0-2|%5</div>
+      <div class="mp-main-row">
+        <div class="mp-num-badge" id="mpNum">4</div>
+        <div class="mp-sig" id="mpSig">SMALL</div>
+        <div class="mp-col-badge" id="mpCol">
+          <span class="mp-dot" id="mpDot"></span>
+          <span id="mpColTxt">RED</span>
+        </div>
+      </div>
+      <div class="mp-sub" id="mpSub">P:1153  4-9÷5=2.2</div>
     </div>
 
     <div class="mp-lvl-row">
@@ -446,17 +487,29 @@
       lastP = pKey;
       const d = Math.abs(n) % 10;
       if (d === 0) { pIdx++; buildNums(); }
-      const f = nums[d], b = nums[(d + 5) % 10], diff = Math.abs(f - b), mod = diff % 5;
+      const f = nums[d], b = nums[(d + 5) % 10];
+      const calcVal = +(f - (b / 5)).toFixed(1);
+      const diff = Math.abs(f - b), mod = diff % 5;
       let sig = (d === 0) ? zeroMode : ((mod <= 2) ? "SMALL" : "BIG");
       if (d !== 0 && htRev) sig = (sig === "BIG") ? "SMALL" : "BIG";
       let sn = f;
       if (sig === "BIG" && sn < 5) sn = 5 + (mod % 5);
       if (sig === "SMALL" && sn > 4) sn = mod % 5;
       const c = (sn === 0 || sn === 5) ? "VIOLET" : (sn % 2 === 0 ? "RED" : "GREEN");
+
       const sm = document.getElementById('mpSig');
       sm.innerText = sig;
       sm.style.color = sig === "BIG" ? "#ffd166" : "#00f5c4";
-      document.getElementById('mpSub').innerText = d === 0 ? `#${sn} • ${c} • 0:लॉक` : `#${sn} • ${c} • |${f}-${b}|%5=${mod}${htRev?' R':''}`;
+
+      document.getElementById('mpNum').innerText = sn;
+      const dotColor = c === "RED" ? "#ff4d6d" : (c === "GREEN" ? "#00e676" : "#b388ff");
+      document.getElementById('mpDot').style.background = dotColor;
+      document.getElementById('mpColTxt').innerText = c;
+      document.getElementById('mpColTxt').style.color = dotColor;
+
+      document.getElementById('mpSub').innerText = d === 0
+        ? `P:${n}  0:लॉक`
+        : `P:${n}  ${f}-${b}÷5=${calcVal}${htRev ? ' R' : ''}`;
     }
   }
 
