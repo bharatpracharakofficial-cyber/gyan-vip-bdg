@@ -1,0 +1,21 @@
+{
+  "name": "Gyan VIP BDG",
+  "short_name": "Gyan VIP",
+  "description": "Gyan VIP BDG Mini Overlay Pro",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#14171c",
+  "theme_color": "#14171c",
+  "icons": [
+    {
+      "src": "launchericon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "launchericon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
