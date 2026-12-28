@@ -356,8 +356,6 @@
     bBtn.className = 'mp-prev-btn' + (prevSide === 'BIG' ? ' active-b' : '');
   }
 
-  // अब पिछला रिज़ल्ट दबाने पर चल रहा पैटर्न और नंबर तुरंत नहीं बदलेगा,
-  // यह अंदर ही अंदर सेव रहेगा और अगले नए पीरियड पर लागू होगा।
   function setPrevResult(side) {
     if (!checkAdminPin()) return;
     if (prevSide === side) prevStreak++;
@@ -405,7 +403,6 @@
         document.getElementById('cB').className = 'mp-chip' + (zeroMode === 'BIG' ? ' on-b' : '');
         updatePrevUI();
 
-        // सिर्फ़ 0:S / 0:B बदलने पर ही तुरंत रीफ्रेश होगा, पिछला S/B दबाने पर नहीं
         if (zeroChanged) {
           lastP = "";
           tick();
@@ -448,6 +445,9 @@
         sig = (prevSide === "BIG") ? "SMALL" : "BIG";
       }
     }
+
+    // यहाँ SMALL को BIG और BIG को SMALL उल्टा किया गया है
+    sig = (sig === "BIG") ? "SMALL" : "BIG";
 
     let sn = f;
     if (sig === "BIG" && sn < 5) sn = 5 + (sn % 5);
