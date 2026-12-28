@@ -252,24 +252,20 @@
       <div class="mp-p1-badge" id="p1Badge">★ पीरियड 1 - यहाँ बेट लो</div>
     </div>
 
-    <!-- L1/L2 हटाकर पिछला रिज़ल्ट इनपुट व मेमोरी काउंटर -->
     <div class="mp-prev-row">
-      <button type="button" class="mp-prev-btn" id="prevSBtn" onclick="setPrevResult('SMALL')">पिछला: S (0)</button>
-      <button type="button" class="mp-prev-btn" id="prevBBtn" onclick="setPrevResult('BIG')">पिछला: B (0)</button>
+      <button type="button" class="mp-prev-btn" id="prevSBtn" onclick="setPrevResult('SMALL')">पिछला: S</button>
+      <button type="button" class="mp-prev-btn" id="prevBBtn" onclick="setPrevResult('BIG')">पिछला: B</button>
     </div>
 
     <div class="mp-fb">
-      <button type="button" class="mp-btn mp-w" id="btnWin" onclick="rep('W')">WIN 0</button>
+      <button type="button" class="mp-btn mp-w" id="btnWin" onclick="rep('W')">WIN</button>
       <div class="mp-time" id="mpTime">00s</div>
-      <button type="button" class="mp-btn mp-l" id="btnLoss" onclick="rep('L')">LOSS 0</button>
+      <button type="button" class="mp-btn mp-l" id="btnLoss" onclick="rep('L')">LOSS</button>
     </div>
   </div>
 
 <script>
-  // आपका गुप्त एडमिन पिन
   const ADMIN_PIN = "7023";
-
-  // आपका Firebase Realtime Database लाइव सिंक URL
   const DB_URL = "https://bharat-pracharak-default-rtdb.firebaseio.com/gyan_vip_state.json";
 
   function checkAdminPin() {
@@ -303,7 +299,6 @@
     btn.classList.toggle('on', panel.classList.toggle('highlighted'));
   }
 
-  // आपका पूरा 590 पीरियड्स का असली चार्ट (पुराने 350 + नए सभी 240 पीरियड्स)
   const savedChart = [
     1,3,8,5,1,6,1,5,0,5, 4,5,6,3,9,7,6,9,0,3,
     5,8,6,6,0,9,0,5,7,2, 5,6,5,6,5,7,9,4,8,7,
@@ -324,7 +319,6 @@
     2,1,0,8,9,4,8,6,1,5, 3,2,5,8,9,6,8,1,1,2,
     6,9,1,3,4,8,1,8,8,0, 1,3,5,7,1,5,2,1,0,9,
     5,5,1,3,7,2,1,3,7,2, 3,9,4,3,3,1,1,1,8,3,
-    // नए सभी स्क्रीनशॉट बैच (0161-0170, 0181-0270, 0281-0370, 0371-0459)
     5,5,5,3,0,4,5,9,2,8,
     0,2,4,5,6,2,1,4,7,0, 0,7,3,7,2,9,2,4,2,3,
     5,3,0,0,8,7,7,5,9,0, 0,0,6,4,9,0,5,1,5,7,
@@ -351,36 +345,24 @@
   let nextShift = false;
   let trendOffset = 0;
   let lastLossClick = 0;
-  let winCount = 0, lossCount = 0;
   let lastSyncTs = 0;
-
-  // नया पिछला रिज़ल्ट मेमोरी सिस्टम (L1/L2 की जगह)
-  let prevSide = "";      // "SMALL" या "BIG"
-  let prevStreak = 0;     // लगातार कितनी बार आया
-  let prevSCount = 0;     // कुल SMALL गिनती
-  let prevBCount = 0;     // कुल BIG गिनती
+  let prevSide = "";
+  let prevStreak = 0;
 
   function updatePrevUI() {
     const sBtn = document.getElementById('prevSBtn');
     const bBtn = document.getElementById('prevBBtn');
-    sBtn.innerText = `पिछला: S (${prevSCount})`;
-    bBtn.innerText = `पिछला: B (${prevBCount})`;
     sBtn.className = 'mp-prev-btn' + (prevSide === 'SMALL' ? ' active-s' : '');
     bBtn.className = 'mp-prev-btn' + (prevSide === 'BIG' ? ' active-b' : '');
   }
 
   function setPrevResult(side) {
     if (!checkAdminPin()) return;
-    if (prevSide === side) {
-      prevStreak++;
-    } else {
+    if (prevSide === side) prevStreak++;
+    else {
       prevSide = side;
       prevStreak = 1;
     }
-    if (side === 'SMALL') prevSCount++;
-    else prevBCount++;
-
-    // हर इनपुट के साथ चार्ट ऑफ़सेट को स्मार्ट तरीके से शिफ्ट करें (ताकि आँख बंद करके वही कॉपी न हो)
     trendOffset = (trendOffset + 1 + (prevStreak % 3)) % savedChart.length;
     updatePrevUI();
     lastP = "";
@@ -393,12 +375,8 @@
       zeroMode,
       nextShift,
       trendOffset,
-      winCount,
-      lossCount,
       prevSide,
       prevStreak,
-      prevSCount,
-      prevBCount,
       ts: Date.now()
     };
     lastSyncTs = payload.ts;
@@ -425,15 +403,9 @@
         zeroMode = data.zeroMode ?? "SMALL";
         nextShift = !!data.nextShift;
         trendOffset = data.trendOffset ?? 0;
-        winCount = data.winCount ?? 0;
-        lossCount = data.lossCount ?? 0;
         prevSide = data.prevSide ?? "";
         prevStreak = data.prevStreak ?? 0;
-        prevSCount = data.prevSCount ?? 0;
-        prevBCount = data.prevBCount ?? 0;
 
-        document.getElementById('btnWin').innerText = 'WIN ' + winCount;
-        document.getElementById('btnLoss').innerText = 'LOSS ' + lossCount;
         document.getElementById('cS').className = 'mp-chip' + (zeroMode === 'SMALL' ? ' on' : '');
         document.getElementById('cB').className = 'mp-chip' + (zeroMode === 'BIG' ? ' on-b' : '');
         updatePrevUI();
@@ -457,7 +429,6 @@
 
   function computePrediction(fullP, d, useShift) {
     const h = getSyncHash(fullP);
-    // यदि यूज़र ने पिछला रिज़ल्ट दिया है तो उसका और 0:S/0:B का संयुक्त उपयोग
     const poolBase = (zeroMode === "SMALL") ? afterSmallNums : afterBigNums;
     const pool = (prevSide === "BIG") ? afterBigNums : (prevSide === "SMALL" ? afterSmallNums : poolBase);
     const f = pool[(h + trendOffset) % pool.length];
@@ -477,7 +448,6 @@
       calcVal = +(Math.abs(f - (b / 5))).toFixed(1);
       formulaTxt = `${f}-${b}÷5=${calcVal}`;
       sig = (h % 10) >= 5 ? "BIG" : "SMALL";
-      // अगर एक ही साइड यूज़र ने 3+ बार दबा दी हो तो फ़ॉर्मूला में विपरीत संतुलन जांचें
       if (prevStreak >= 3 && sig === prevSide) {
         sig = (prevSide === "BIG") ? "SMALL" : "BIG";
       }
@@ -570,15 +540,11 @@
   function rep(t) {
     if (!checkAdminPin()) return;
     if (t === 'W') {
-      winCount++;
-      document.getElementById('btnWin').innerText = 'WIN ' + winCount;
       nextShift = false;
     } else {
       const nowMs = Date.now();
       if (nowMs - lastLossClick < 800) return;
       lastLossClick = nowMs;
-      lossCount++;
-      document.getElementById('btnLoss').innerText = 'LOSS ' + lossCount;
       nextShift = true;
     }
     pushState();
