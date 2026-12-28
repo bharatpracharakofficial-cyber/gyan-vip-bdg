@@ -177,22 +177,23 @@
   .mp-fb { display: flex; gap: 3px; align-items: center; }
   .mp-btn {
     flex: 1;
-    padding: 4px 2px;
-    border: none;
+    padding: 5px 2px;
+    border: 1px solid #2b4a50;
     border-radius: 5px;
-    font-size: 9px;
+    font-size: 10px;
     font-weight: 900;
-    color: #fff;
+    color: #9ec0c5;
+    background: #102429;
     cursor: pointer;
   }
-  .mp-w { background: #1b9e8f; }
-  .mp-l { background: #e03152; }
+  .mp-btn.on-s { background: #1b9e8f; color: #fff; border-color: #7affdf; }
+  .mp-btn.on-u { background: #e03152; color: #fff; border-color: #ff8fa3; }
   .mp-time {
     font-size: 9px;
     font-weight: bold;
     color: #00f5c4;
     background: #0f2125;
-    padding: 3px 5px;
+    padding: 4px 6px;
     border-radius: 5px;
     border: 1px solid #1f454c;
   }
@@ -231,18 +232,19 @@
           <span id="mpColTxt">RED</span>
         </div>
       </div>
-      <div class="mp-sub" id="mpSub">P:0000  CHART</div>
+      <div class="mp-sub" id="mpSub">P:0000  सीधा</div>
     </div>
 
     <div class="mp-lvl-row">
-      <div class="mp-lvl t" id="ml1">L1</div>
-      <div class="mp-lvl" id="ml2">L2</div>
+      <div class="mp-lvl t" id="ml1">सीधा मोड</div>
+      <div class="mp-lvl" id="ml2">उल्टा मोड</div>
     </div>
 
+    <!-- WIN / LOSS की जगह सीधा और उल्टा बटन -->
     <div class="mp-fb">
-      <button type="button" class="mp-btn mp-w" id="btnWin" onclick="rep('W')">WIN 0</button>
+      <button type="button" class="mp-btn on-s" id="btnSeedha" onclick="setDir(false)">सीधा</button>
       <div class="mp-time" id="mpTime">00s</div>
-      <button type="button" class="mp-btn mp-l" id="btnLoss" onclick="rep('L')">LOSS 0</button>
+      <button type="button" class="mp-btn" id="btnUlta" onclick="setDir(true)">उल्टा</button>
     </div>
   </div>
 
@@ -267,7 +269,7 @@
     btn.classList.toggle('on', panel.classList.toggle('highlighted'));
   }
 
-  // आपका पूरा 230 पीरियड्स का असली चार्ट (पुराने 190 + नए 40 पीरियड्स 0277-0316)
+  // आपका पूरा 240 पीरियड्स का असली चार्ट (पुराने 230 + नए 10 पीरियड्स 0469-0478)
   const savedChart = [
     1,3,8,5,1,6,1,5,0,5, 4,5,6,3,9,7,6,9,0,3,
     5,8,6,6,0,9,0,5,7,2, 5,6,5,6,5,7,9,4,8,7,
@@ -280,17 +282,9 @@
     5,4,5,0,8,8,5,5,7,8, 6,8,6,1,6,3,3,4,1,0,
     1,6,0,7,1,8,6,0,7,9,
     0,1,6,0,7,1,8,6,0,7, 9,3,9,4,9,3,4,5,0,1,
-    0,8,6,6,4,2,2,8,7,3, 1,9,2,4,1,2,0,8,6,0
+    0,8,6,6,4,2,2,8,7,3, 1,9,2,4,1,2,0,8,6,0,
+    3,9,0,8,4,2,3,2,9,6
   ];
-
-  // आपका कस्टम Number Chart मैप (सिर्फ़ LOSS दबाने पर 2-2 रिकवरी मोड में चलेगा)
-  const numberChartMap = {
-    0: "SMALL", 1: "SMALL", 2: "SMALL",
-    3: "BIG",   4: "BIG",
-    5: "SMALL", 6: "SMALL",
-    7: "BIG",   8: "BIG",
-    9: "SMALL"
-  };
 
   const afterSmallNums = [];
   const afterBigNums = [];
@@ -299,24 +293,15 @@
     else afterBigNums.push(savedChart[i + 1]);
   }
 
-  let modeSec = 60, lastP = "", lvl = 1, zeroMode = "SMALL";
-  let recoveryMode = false;
-  let nextShift = false;
-  let trendOffset = 0;
-  let lastLossClick = 0;
-  let winCount = 0, lossCount = 0;
+  let modeSec = 60, lastP = "", zeroMode = "SMALL";
+  let ultaMode = false; // false = सीधा, true = उल्टा
   let lastSyncTs = 0;
 
   // Firebase में लाइव स्टेट सेव करें ताकि सभी फ़ोन तुरंत अपडेट हो जाएँ
   function pushState() {
     const payload = {
-      lvl,
       zeroMode,
-      recoveryMode,
-      nextShift,
-      trendOffset,
-      winCount,
-      lossCount,
+      ultaMode,
       ts: Date.now()
     };
     lastSyncTs = payload.ts;
@@ -335,31 +320,30 @@
         if (!data || !data.ts || data.ts <= lastSyncTs) return;
         lastSyncTs = data.ts;
 
-        const changedMode =
-          data.zeroMode !== zeroMode ||
-          data.recoveryMode !== recoveryMode ||
-          data.trendOffset !== trendOffset;
+        const changed =
+          (data.zeroMode ?? "SMALL") !== zeroMode ||
+          !!data.ultaMode !== ultaMode;
 
-        lvl = data.lvl ?? 1;
         zeroMode = data.zeroMode ?? "SMALL";
-        recoveryMode = !!data.recoveryMode;
-        nextShift = !!data.nextShift;
-        trendOffset = data.trendOffset ?? 0;
-        winCount = data.winCount ?? 0;
-        lossCount = data.lossCount ?? 0;
+        ultaMode = !!data.ultaMode;
 
-        document.getElementById('btnWin').innerText = 'WIN ' + winCount;
-        document.getElementById('btnLoss').innerText = 'LOSS ' + lossCount;
-        document.getElementById('cS').className = 'mp-chip' + (zeroMode === 'SMALL' ? ' on' : '');
-        document.getElementById('cB').className = 'mp-chip' + (zeroMode === 'BIG' ? ' on-b' : '');
-        drawLvl();
+        updateButtons();
 
-        if (changedMode) {
+        if (changed) {
           lastP = "";
           tick();
         }
       })
       .catch(() => {});
+  }
+
+  function updateButtons() {
+    document.getElementById('cS').className = 'mp-chip' + (zeroMode === 'SMALL' ? ' on' : '');
+    document.getElementById('cB').className = 'mp-chip' + (zeroMode === 'BIG' ? ' on-b' : '');
+    document.getElementById('btnSeedha').className = 'mp-btn' + (!ultaMode ? ' on-s' : '');
+    document.getElementById('btnUlta').className = 'mp-btn' + (ultaMode ? ' on-u' : '');
+    document.getElementById('ml1').className = 'mp-lvl' + (!ultaMode ? ' t' : '');
+    document.getElementById('ml2').className = 'mp-lvl' + (ultaMode ? ' a' : '');
   }
 
   function getSyncHash(str) {
@@ -371,31 +355,24 @@
     return Math.abs(h);
   }
 
-  function computePrediction(fullP, d, useRecovery) {
+  function computePrediction(fullP, d) {
     const h = getSyncHash(fullP);
     const pool = (zeroMode === "SMALL") ? afterSmallNums : afterBigNums;
 
-    const idx = (h + trendOffset) % pool.length;
+    const idx = h % pool.length;
     const f = pool[(idx + 1) % pool.length];
     const b = pool[(idx - 5 + pool.length) % pool.length];
 
-    let formulaTxt, calcVal, sig;
-
+    let sig;
     if (d === 0) {
       sig = zeroMode;
-      calcVal = f;
-      formulaTxt = `0:लॉक`;
-    } else if (useRecovery) {
-      const baseSig = numberChartMap[d];
-      sig = (zeroMode === "BIG")
-        ? (baseSig === "BIG" ? "SMALL" : "BIG")
-        : baseSig;
-      calcVal = +(Math.abs(f - b) + ((f + b) % 2)).toFixed(1);
-      formulaTxt = `2-2 ${f}+/-${b}=${calcVal}`;
     } else {
       sig = (f >= 5) ? "BIG" : "SMALL";
-      calcVal = +(Math.abs(f - (b / 5))).toFixed(1);
-      formulaTxt = `CH:${f}-${b}÷5=${calcVal}`;
+    }
+
+    // अगर उल्टा मोड चालू है तो रिज़ल्ट पलट जाएगा
+    if (ultaMode) {
+      sig = (sig === "BIG") ? "SMALL" : "BIG";
     }
 
     let sn = f;
@@ -403,6 +380,9 @@
     if (sig === "SMALL" && sn > 4) sn = sn % 5;
 
     const c = (sn === 0 || sn === 5) ? "VIOLET" : (sn % 2 === 0 ? "RED" : "GREEN");
+    const modeTxt = ultaMode ? "उल्टा" : "सीधा";
+    const calcVal = +(Math.abs(f - (b / 5))).toFixed(1);
+    const formulaTxt = (d === 0) ? `0:लॉक ${modeTxt}` : `${modeTxt} ${f}-${b}÷5=${calcVal}`;
     return { sn, sig, c, formulaTxt };
   }
 
@@ -415,17 +395,16 @@
 
   function setZero(m) {
     zeroMode = m;
-    recoveryMode = false;
-    nextShift = false;
-    document.getElementById('cS').className = 'mp-chip' + (m === 'SMALL' ? ' on' : '');
-    document.getElementById('cB').className = 'mp-chip' + (m === 'BIG' ? ' on-b' : '');
+    updateButtons();
     lastP = ""; tick();
     pushState();
   }
 
-  function drawLvl() {
-    document.getElementById('ml1').className = 'mp-lvl' + (lvl === 1 ? ' t' : '');
-    document.getElementById('ml2').className = 'mp-lvl' + (lvl === 2 ? ' a' : '');
+  function setDir(isUlta) {
+    ultaMode = isUlta;
+    updateButtons();
+    lastP = ""; tick();
+    pushState();
   }
 
   function tick() {
@@ -454,15 +433,7 @@
     if (pKey !== lastP) {
       lastP = pKey;
       const d = Math.abs(n) % 10;
-
-      if (nextShift) {
-        recoveryMode = true;
-        trendOffset++;
-        nextShift = false;
-        pushState();
-      }
-
-      const r = computePrediction(fullP, d, recoveryMode);
+      const r = computePrediction(fullP, d);
 
       const sm = document.getElementById('mpSig');
       sm.innerText = r.sig;
@@ -476,26 +447,6 @@
 
       document.getElementById('mpSub').innerText = `P:${String(n).padStart(4,'0')}  ${r.formulaTxt}`;
     }
-  }
-
-  function rep(t) {
-    if (t === 'W') {
-      winCount++;
-      document.getElementById('btnWin').innerText = 'WIN ' + winCount;
-      lvl = 1;
-      recoveryMode = false;
-      nextShift = false;
-    } else {
-      const nowMs = Date.now();
-      if (nowMs - lastLossClick < 800) return;
-      lastLossClick = nowMs;
-      lossCount++;
-      document.getElementById('btnLoss').innerText = 'LOSS ' + lossCount;
-      lvl = (lvl === 1) ? 2 : 1;
-      nextShift = true;
-    }
-    drawLvl();
-    pushState();
   }
 
   function makeSmoothDraggable(el, handle, onTap) {
@@ -538,9 +489,9 @@
   makeSmoothDraggable(mpEl, document.getElementById('mpHead'));
   makeSmoothDraggable(document.getElementById('miniLogo'), document.getElementById('miniLogo'), () => toggleMini(true));
 
-  drawLvl(); tick(); pullState();
+  updateButtons(); tick(); pullState();
   setInterval(tick, 1000);
-  setInterval(pullState, 1500); // हर 1.5 सेकंड में सभी फ़ोनों को Firebase से सिंक रखेगा
+  setInterval(pullState, 1500);
 </script>
 </body>
 </html>
