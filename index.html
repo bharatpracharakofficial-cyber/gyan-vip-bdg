@@ -20,7 +20,6 @@
     overflow: hidden;
   }
 
-  /* पीछे BDG वेबसाइट पहले से लोड रहेगी */
   .bg-frame {
     position: fixed;
     inset: 0;
@@ -31,7 +30,6 @@
     background: #14171c;
   }
 
-  /* 1. छोटा गोल लोगो बटन */
   .mini-logo {
     position: fixed;
     top: 180px;
@@ -53,7 +51,6 @@
   }
   .mini-logo span { font-size: 7px; font-weight: 900; color: #ffd166; line-height: 1.05; text-align: center; }
 
-  /* 2. हल्का, तेज़ और स्मूद ड्रैग वाला मिनी पैनल */
   .mini-panel {
     position: fixed;
     top: 210px;
@@ -203,15 +200,12 @@
 </head>
 <body>
 
-  <!-- सीधे BDG वेबसाइट खुलेगी -->
   <iframe class="bg-frame" id="bdgFrame" src="https://bdg521.com/#/login" loading="eager" title="BDG Game"></iframe>
 
-  <!-- छोटा गोल लोगो बटन -->
   <div class="mini-logo" id="miniLogo">
     <span>♛<br>GYAN<br>VIP</span>
   </div>
 
-  <!-- मिनी प्रेडिक्शन बॉक्स (सीधे खुलेगा) -->
   <div class="mini-panel" id="miniPanel">
     <div class="mp-head" id="mpHead">
       <div class="mp-title">✥ GYAN VIP BDG</div>
@@ -240,13 +234,11 @@
       <div class="mp-sub" id="mpSub">P:0000  CHART</div>
     </div>
 
-    <!-- सिर्फ़ L1 और L2 — कोई HOLD या WAIT ऑप्शन नहीं -->
     <div class="mp-lvl-row">
       <div class="mp-lvl t" id="ml1">L1</div>
       <div class="mp-lvl" id="ml2">L2</div>
     </div>
 
-    <!-- लाइव WIN / LOSS गिनती काउंटर -->
     <div class="mp-fb">
       <button type="button" class="mp-btn mp-w" id="btnWin" onclick="rep('W')">WIN 0</button>
       <div class="mp-time" id="mpTime">00s</div>
@@ -255,6 +247,9 @@
   </div>
 
 <script>
+  // आपका Firebase Realtime Database लाइव सिंक URL
+  const DB_URL = "https://bharat-pracharak-default-rtdb.firebaseio.com/gyan_vip_state.json";
+
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -284,7 +279,6 @@
     3,8,1,0,5,9,2,8,1,7, 5,1,8,6,7,8,0,4,0,2,
     5,4,5,0,8,8,5,5,7,8, 6,8,6,1,6,3,3,4,1,0,
     1,6,0,7,1,8,6,0,7,9,
-    // नए जोड़े गए 40 पीरियड्स (0277 से 0316 तक)
     0,1,6,0,7,1,8,6,0,7, 9,3,9,4,9,3,4,5,0,1,
     0,8,6,6,4,2,2,8,7,3, 1,9,2,4,1,2,0,8,6,0
   ];
@@ -298,7 +292,6 @@
     9: "SMALL"
   };
 
-  // सेव चार्ट से 0/Small के बाद और Big के बाद आए नंबरों की अलग लिस्ट
   const afterSmallNums = [];
   const afterBigNums = [];
   for (let i = 0; i < savedChart.length - 1; i++) {
@@ -307,13 +300,68 @@
   }
 
   let modeSec = 60, lastP = "", lvl = 1, zeroMode = "SMALL";
-  let recoveryMode = false; // false = स्क्रीनशॉट चार्ट मोड, true = LOSS के बाद 2-2 पैटर्न रिकवरी मोड
-  let nextShift = false;    // चालू पीरियड लॉक रहेगा, सिर्फ़ अगला पीरियड ही रिकवरी में जाएगा
+  let recoveryMode = false;
+  let nextShift = false;
   let trendOffset = 0;
   let lastLossClick = 0;
   let winCount = 0, lossCount = 0;
+  let lastSyncTs = 0;
 
-  // ग्लोबल सिंक हैश (FNV-1a — बिना Math.random() के हर फ़ोन में एक जैसा नंबर, Big/Small और कलर)
+  // Firebase में लाइव स्टेट सेव करें ताकि सभी फ़ोन तुरंत अपडेट हो जाएँ
+  function pushState() {
+    const payload = {
+      lvl,
+      zeroMode,
+      recoveryMode,
+      nextShift,
+      trendOffset,
+      winCount,
+      lossCount,
+      ts: Date.now()
+    };
+    lastSyncTs = payload.ts;
+    fetch(DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  }
+
+  // Firebase से लाइव स्टेट पढ़ें और UI अपडेट करें
+  function pullState() {
+    fetch(DB_URL + "?t=" + Date.now())
+      .then(res => res.json())
+      .then(data => {
+        if (!data || !data.ts || data.ts <= lastSyncTs) return;
+        lastSyncTs = data.ts;
+
+        const changedMode =
+          data.zeroMode !== zeroMode ||
+          data.recoveryMode !== recoveryMode ||
+          data.trendOffset !== trendOffset;
+
+        lvl = data.lvl ?? 1;
+        zeroMode = data.zeroMode ?? "SMALL";
+        recoveryMode = !!data.recoveryMode;
+        nextShift = !!data.nextShift;
+        trendOffset = data.trendOffset ?? 0;
+        winCount = data.winCount ?? 0;
+        lossCount = data.lossCount ?? 0;
+
+        document.getElementById('btnWin').innerText = 'WIN ' + winCount;
+        document.getElementById('btnLoss').innerText = 'LOSS ' + lossCount;
+        document.getElementById('cS').className = 'mp-chip' + (zeroMode === 'SMALL' ? ' on' : '');
+        document.getElementById('cB').className = 'mp-chip' + (zeroMode === 'BIG' ? ' on-b' : '');
+        drawLvl();
+
+        if (changedMode) {
+          lastP = "";
+          tick();
+        }
+      })
+      .catch(() => {});
+  }
+
   function getSyncHash(str) {
     let h = 2166136261;
     for (let i = 0; i < str.length; i++) {
@@ -323,7 +371,6 @@
     return Math.abs(h);
   }
 
-  // सामान्य राउंड: स्क्रीनशॉट चार्ट (savedChart) से RNG | LOSS के बाद: 2-2 पैटर्न + (+1 / -5)
   function computePrediction(fullP, d, useRecovery) {
     const h = getSyncHash(fullP);
     const pool = (zeroMode === "SMALL") ? afterSmallNums : afterBigNums;
@@ -339,7 +386,6 @@
       calcVal = f;
       formulaTxt = `0:लॉक`;
     } else if (useRecovery) {
-      // LOSS दबाने पर 2-2 पैटर्न + (+1 / -5) से रिकवरी
       const baseSig = numberChartMap[d];
       sig = (zeroMode === "BIG")
         ? (baseSig === "BIG" ? "SMALL" : "BIG")
@@ -347,7 +393,6 @@
       calcVal = +(Math.abs(f - b) + ((f + b) % 2)).toFixed(1);
       formulaTxt = `2-2 ${f}+/-${b}=${calcVal}`;
     } else {
-      // सामान्य राउंड और WIN के बाद: स्क्रीनशॉट चार्ट (savedChart) के अनुसार
       sig = (f >= 5) ? "BIG" : "SMALL";
       calcVal = +(Math.abs(f - (b / 5))).toFixed(1);
       formulaTxt = `CH:${f}-${b}÷5=${calcVal}`;
@@ -375,6 +420,7 @@
     document.getElementById('cS').className = 'mp-chip' + (m === 'SMALL' ? ' on' : '');
     document.getElementById('cB').className = 'mp-chip' + (m === 'BIG' ? ' on-b' : '');
     lastP = ""; tick();
+    pushState();
   }
 
   function drawLvl() {
@@ -409,11 +455,11 @@
       lastP = pKey;
       const d = Math.abs(n) % 10;
 
-      // अगर पिछले पीरियड में LOSS दबा था तो अब 2-2 रिकवरी मोड सक्रिय होगा
       if (nextShift) {
         recoveryMode = true;
         trendOffset++;
         nextShift = false;
+        pushState();
       }
 
       const r = computePrediction(fullP, d, recoveryMode);
@@ -432,7 +478,6 @@
     }
   }
 
-  // WIN दबाने पर वापस स्क्रीनशॉट चार्ट मोड | LOSS दबाने पर अगले पीरियड से 2-2 पैटर्न रिकवरी मोड
   function rep(t) {
     if (t === 'W') {
       winCount++;
@@ -450,6 +495,7 @@
       nextShift = true;
     }
     drawLvl();
+    pushState();
   }
 
   function makeSmoothDraggable(el, handle, onTap) {
@@ -492,8 +538,9 @@
   makeSmoothDraggable(mpEl, document.getElementById('mpHead'));
   makeSmoothDraggable(document.getElementById('miniLogo'), document.getElementById('miniLogo'), () => toggleMini(true));
 
-  drawLvl(); tick();
+  drawLvl(); tick(); pullState();
   setInterval(tick, 1000);
+  setInterval(pullState, 1500); // हर 1.5 सेकंड में सभी फ़ोनों को Firebase से सिंक रखेगा
 </script>
 </body>
 </html>
