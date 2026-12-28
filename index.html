@@ -356,6 +356,8 @@
     bBtn.className = 'mp-prev-btn' + (prevSide === 'BIG' ? ' active-b' : '');
   }
 
+  // अब पिछला रिज़ल्ट दबाने पर चल रहा पैटर्न और नंबर तुरंत नहीं बदलेगा,
+  // यह अंदर ही अंदर सेव रहेगा और अगले नए पीरियड पर लागू होगा।
   function setPrevResult(side) {
     if (!checkAdminPin()) return;
     if (prevSide === side) prevStreak++;
@@ -363,10 +365,7 @@
       prevSide = side;
       prevStreak = 1;
     }
-    trendOffset = (trendOffset + 1 + (prevStreak % 3)) % savedChart.length;
     updatePrevUI();
-    lastP = "";
-    tick();
     pushState();
   }
 
@@ -394,11 +393,7 @@
         if (!data || !data.ts || data.ts <= lastSyncTs) return;
         lastSyncTs = data.ts;
 
-        const changed =
-          (data.zeroMode ?? "SMALL") !== zeroMode ||
-          (data.trendOffset ?? 0) !== trendOffset ||
-          (data.prevSide ?? "") !== prevSide ||
-          (data.prevStreak ?? 0) !== prevStreak;
+        const zeroChanged = (data.zeroMode ?? "SMALL") !== zeroMode;
 
         zeroMode = data.zeroMode ?? "SMALL";
         nextShift = !!data.nextShift;
@@ -410,7 +405,8 @@
         document.getElementById('cB').className = 'mp-chip' + (zeroMode === 'BIG' ? ' on-b' : '');
         updatePrevUI();
 
-        if (changed) {
+        // सिर्फ़ 0:S / 0:B बदलने पर ही तुरंत रीफ्रेश होगा, पिछला S/B दबाने पर नहीं
+        if (zeroChanged) {
           lastP = "";
           tick();
         }
