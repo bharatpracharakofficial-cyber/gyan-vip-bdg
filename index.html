@@ -209,7 +209,7 @@
 
   <div class="mini-panel" id="miniPanel">
     <div class="mp-head" id="mpHead">
-      <div class="mp-title">✥ GYAN VIP BDG</div>
+      <div class="mp-title">✥ GYAN VIP BDG 🔒</div>
       <div class="mp-head-btns">
         <button type="button" class="mp-hl" id="hlBtn" onclick="toggleHighlight()" title="हाइलाइट">★</button>
         <button type="button" class="mp-hide" onclick="toggleMini(false)">X</button>
@@ -232,7 +232,7 @@
           <span id="mpColTxt">RED</span>
         </div>
       </div>
-      <div class="mp-sub" id="mpSub">P:0000  सीधा</div>
+      <div class="mp-sub" id="mpSub">P:0000  सीधा H/T</div>
     </div>
 
     <div class="mp-lvl-row">
@@ -240,7 +240,6 @@
       <div class="mp-lvl" id="ml2">उल्टा मोड</div>
     </div>
 
-    <!-- WIN / LOSS की जगह सीधा और उल्टा बटन -->
     <div class="mp-fb">
       <button type="button" class="mp-btn on-s" id="btnSeedha" onclick="setDir(false)">सीधा</button>
       <div class="mp-time" id="mpTime">00s</div>
@@ -249,8 +248,25 @@
   </div>
 
 <script>
+  // आपका गुप्त एडमिन पिन
+  const ADMIN_PIN = "7023";
+
   // आपका Firebase Realtime Database लाइव सिंक URL
   const DB_URL = "https://bharat-pracharak-default-rtdb.firebaseio.com/gyan_vip_state.json";
+
+  function checkAdminPin() {
+    const isSaved = sessionStorage.getItem("gyan_admin_ok") === "yes";
+    if (isSaved) return true;
+    const entered = prompt("सिर्फ़ एडमिन पिन डालें:");
+    if (entered === ADMIN_PIN) {
+      sessionStorage.setItem("gyan_admin_ok", "yes");
+      return true;
+    }
+    if (entered !== null) {
+      alert("गलत पिन! सिर्फ़ एडमिन ही बदल सकता है।");
+    }
+    return false;
+  }
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -269,35 +285,10 @@
     btn.classList.toggle('on', panel.classList.toggle('highlighted'));
   }
 
-  // आपका पूरा 240 पीरियड्स का असली चार्ट (पुराने 230 + नए 10 पीरियड्स 0469-0478)
-  const savedChart = [
-    1,3,8,5,1,6,1,5,0,5, 4,5,6,3,9,7,6,9,0,3,
-    5,8,6,6,0,9,0,5,7,2, 5,6,5,6,5,7,9,4,8,7,
-    8,7,3,2,2,6,4,9,0,7, 8,0,2,6,0,1,0,8,8,7,
-    7,6,1,6,5,0,4,3,2,2, 4,1,8,5,5,5,3,0,4,5,
-    9,2,8,8,7,5,5,2,8,8, 7,3,6,0,2,4,5,6,2,1,
-    4,7,0,0,7,3,7,2,9,2, 4,2,3,5,3,0,0,8,7,7,
-    1,5,7,3,2,4,6,3,0,8, 6,8,6,1,3,0,7,6,8,8,
-    3,8,1,0,5,9,2,8,1,7, 5,1,8,6,7,8,0,4,0,2,
-    5,4,5,0,8,8,5,5,7,8, 6,8,6,1,6,3,3,4,1,0,
-    1,6,0,7,1,8,6,0,7,9,
-    0,1,6,0,7,1,8,6,0,7, 9,3,9,4,9,3,4,5,0,1,
-    0,8,6,6,4,2,2,8,7,3, 1,9,2,4,1,2,0,8,6,0,
-    3,9,0,8,4,2,3,2,9,6
-  ];
-
-  const afterSmallNums = [];
-  const afterBigNums = [];
-  for (let i = 0; i < savedChart.length - 1; i++) {
-    if (savedChart[i] <= 4) afterSmallNums.push(savedChart[i + 1]);
-    else afterBigNums.push(savedChart[i + 1]);
-  }
-
   let modeSec = 60, lastP = "", zeroMode = "SMALL";
-  let ultaMode = false; // false = सीधा, true = उल्टा
+  let ultaMode = false;
   let lastSyncTs = 0;
 
-  // Firebase में लाइव स्टेट सेव करें ताकि सभी फ़ोन तुरंत अपडेट हो जाएँ
   function pushState() {
     const payload = {
       zeroMode,
@@ -312,7 +303,6 @@
     }).catch(() => {});
   }
 
-  // Firebase से लाइव स्टेट पढ़ें और UI अपडेट करें
   function pullState() {
     fetch(DB_URL + "?t=" + Date.now())
       .then(res => res.json())
@@ -346,6 +336,7 @@
     document.getElementById('ml2').className = 'mp-lvl' + (ultaMode ? ' a' : '');
   }
 
+  // ग्लोबल सिंक हैश (सबके फ़ोन में एक ही रिज़ल्ट)
   function getSyncHash(str) {
     let h = 2166136261;
     for (let i = 0; i < str.length; i++) {
@@ -355,34 +346,33 @@
     return Math.abs(h);
   }
 
+  // 0 पर यूज़र का लॉक (0:S / 0:B) | 1 से 9 तक हेड/टेल (H/T) रैंडम 50-50 मोड
   function computePrediction(fullP, d) {
     const h = getSyncHash(fullP);
-    const pool = (zeroMode === "SMALL") ? afterSmallNums : afterBigNums;
+    let sig, sn, modeTag;
 
-    const idx = h % pool.length;
-    const f = pool[(idx + 1) % pool.length];
-    const b = pool[(idx - 5 + pool.length) % pool.length];
-
-    let sig;
     if (d === 0) {
+      // 0 आने पर सीधे आपके चुने हुए SMALL (0:S) या BIG (0:B) पर लॉक
       sig = zeroMode;
+      sn = (sig === "BIG") ? (5 + (h % 5)) : (h % 5);
+      modeTag = "0:लॉक";
     } else {
-      sig = (f >= 5) ? "BIG" : "SMALL";
+      // 1 से 9 तक हेड/टेल (Head/Tail) रैंडम पैटर्न
+      const ht = h % 2; // 0 = Tail (SMALL), 1 = Head (BIG)
+      sig = (ht === 1) ? "BIG" : "SMALL";
+      sn = (sig === "BIG") ? (5 + (h % 5)) : (h % 5);
+      modeTag = (ht === 1) ? "HEAD" : "TAIL";
     }
 
-    // अगर उल्टा मोड चालू है तो रिज़ल्ट पलट जाएगा
+    // अगर उल्टा मोड चालू है तो BIG/SMALL पलट जाएगा
     if (ultaMode) {
       sig = (sig === "BIG") ? "SMALL" : "BIG";
+      sn = (sig === "BIG") ? (5 + (sn % 5)) : (sn % 5);
     }
 
-    let sn = f;
-    if (sig === "BIG" && sn < 5) sn = 5 + (sn % 5);
-    if (sig === "SMALL" && sn > 4) sn = sn % 5;
-
     const c = (sn === 0 || sn === 5) ? "VIOLET" : (sn % 2 === 0 ? "RED" : "GREEN");
-    const modeTxt = ultaMode ? "उल्टा" : "सीधा";
-    const calcVal = +(Math.abs(f - (b / 5))).toFixed(1);
-    const formulaTxt = (d === 0) ? `0:लॉक ${modeTxt}` : `${modeTxt} ${f}-${b}÷5=${calcVal}`;
+    const dirTxt = ultaMode ? "उल्टा" : "सीधा";
+    const formulaTxt = `${dirTxt} ${modeTag}`;
     return { sn, sig, c, formulaTxt };
   }
 
@@ -394,6 +384,7 @@
   }
 
   function setZero(m) {
+    if (!checkAdminPin()) return;
     zeroMode = m;
     updateButtons();
     lastP = ""; tick();
@@ -401,6 +392,7 @@
   }
 
   function setDir(isUlta) {
+    if (!checkAdminPin()) return;
     ultaMode = isUlta;
     updateButtons();
     lastP = ""; tick();
