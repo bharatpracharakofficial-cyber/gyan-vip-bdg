@@ -237,7 +237,7 @@
           <span id="mpColTxt">RED</span>
         </div>
       </div>
-      <div class="mp-sub" id="mpSub">P:0000  SYNC</div>
+      <div class="mp-sub" id="mpSub">P:0000  CHART</div>
     </div>
 
     <!-- सिर्फ़ L1 और L2 — कोई HOLD या WAIT ऑप्शन नहीं -->
@@ -272,7 +272,7 @@
     btn.classList.toggle('on', panel.classList.toggle('highlighted'));
   }
 
-  // आपका सेव किया गया कुल 190 पीरियड्स का असली चार्ट (1227-1266 + 0128-0207 + 0218-0287)
+  // आपका पूरा 230 पीरियड्स का असली चार्ट (पुराने 190 + नए 40 पीरियड्स 0277-0316)
   const savedChart = [
     1,3,8,5,1,6,1,5,0,5, 4,5,6,3,9,7,6,9,0,3,
     5,8,6,6,0,9,0,5,7,2, 5,6,5,6,5,7,9,4,8,7,
@@ -283,8 +283,20 @@
     1,5,7,3,2,4,6,3,0,8, 6,8,6,1,3,0,7,6,8,8,
     3,8,1,0,5,9,2,8,1,7, 5,1,8,6,7,8,0,4,0,2,
     5,4,5,0,8,8,5,5,7,8, 6,8,6,1,6,3,3,4,1,0,
-    1,6,0,7,1,8,6,0,7,9
+    1,6,0,7,1,8,6,0,7,9,
+    // नए जोड़े गए 40 पीरियड्स (0277 से 0316 तक)
+    0,1,6,0,7,1,8,6,0,7, 9,3,9,4,9,3,4,5,0,1,
+    0,8,6,6,4,2,2,8,7,3, 1,9,2,4,1,2,0,8,6,0
   ];
+
+  // आपका कस्टम Number Chart मैप (सिर्फ़ LOSS दबाने पर 2-2 रिकवरी मोड में चलेगा)
+  const numberChartMap = {
+    0: "SMALL", 1: "SMALL", 2: "SMALL",
+    3: "BIG",   4: "BIG",
+    5: "SMALL", 6: "SMALL",
+    7: "BIG",   8: "BIG",
+    9: "SMALL"
+  };
 
   // सेव चार्ट से 0/Small के बाद और Big के बाद आए नंबरों की अलग लिस्ट
   const afterSmallNums = [];
@@ -295,13 +307,13 @@
   }
 
   let modeSec = 60, lastP = "", lvl = 1, zeroMode = "SMALL";
-  let htMode = false;
-  let nextShift = false;
+  let recoveryMode = false; // false = स्क्रीनशॉट चार्ट मोड, true = LOSS के बाद 2-2 पैटर्न रिकवरी मोड
+  let nextShift = false;    // चालू पीरियड लॉक रहेगा, सिर्फ़ अगला पीरियड ही रिकवरी में जाएगा
   let trendOffset = 0;
   let lastLossClick = 0;
-  let winCount = 0, lossCount = 0; // WIN और LOSS की लाइव गिनती
+  let winCount = 0, lossCount = 0;
 
-  // ग्लोबल सिंक हैश (बिना Math.random() के हर फ़ोन में एक जैसा नंबर, Big/Small और कलर)
+  // ग्लोबल सिंक हैश (FNV-1a — बिना Math.random() के हर फ़ोन में एक जैसा नंबर, Big/Small और कलर)
   function getSyncHash(str) {
     let h = 2166136261;
     for (let i = 0; i < str.length; i++) {
@@ -311,28 +323,34 @@
     return Math.abs(h);
   }
 
-  // स्मार्ट + / - / ÷ और H/T ट्रेंड कैलकुलेशन
-  function computePrediction(fullP, d, useShift) {
+  // सामान्य राउंड: स्क्रीनशॉट चार्ट (savedChart) से RNG | LOSS के बाद: 2-2 पैटर्न + (+1 / -5)
+  function computePrediction(fullP, d, useRecovery) {
     const h = getSyncHash(fullP);
     const pool = (zeroMode === "SMALL") ? afterSmallNums : afterBigNums;
-    const f = pool[(h + trendOffset) % pool.length];
-    const b = pool[(h + 7 + trendOffset) % pool.length];
+
+    const idx = (h + trendOffset) % pool.length;
+    const f = pool[(idx + 1) % pool.length];
+    const b = pool[(idx - 5 + pool.length) % pool.length];
 
     let formulaTxt, calcVal, sig;
 
     if (d === 0) {
-      sig = zeroMode; // 0 पर यूज़र की चुनी हुई दिशा (0:S या 0:B)
+      sig = zeroMode;
       calcVal = f;
       formulaTxt = `0:लॉक`;
-    } else if (useShift) {
-      calcVal = +((f + b) / 2).toFixed(1);
-      formulaTxt = `(${f}+${b})÷2=${calcVal}`;
-      sig = calcVal >= 4.5 ? "BIG" : "SMALL";
-      if (htMode) sig = (sig === "BIG") ? "SMALL" : "BIG";
+    } else if (useRecovery) {
+      // LOSS दबाने पर 2-2 पैटर्न + (+1 / -5) से रिकवरी
+      const baseSig = numberChartMap[d];
+      sig = (zeroMode === "BIG")
+        ? (baseSig === "BIG" ? "SMALL" : "BIG")
+        : baseSig;
+      calcVal = +(Math.abs(f - b) + ((f + b) % 2)).toFixed(1);
+      formulaTxt = `2-2 ${f}+/-${b}=${calcVal}`;
     } else {
+      // सामान्य राउंड और WIN के बाद: स्क्रीनशॉट चार्ट (savedChart) के अनुसार
+      sig = (f >= 5) ? "BIG" : "SMALL";
       calcVal = +(Math.abs(f - (b / 5))).toFixed(1);
-      formulaTxt = `${f}-${b}÷5=${calcVal}`;
-      sig = (h % 10) >= 5 ? "BIG" : "SMALL";
+      formulaTxt = `CH:${f}-${b}÷5=${calcVal}`;
     }
 
     let sn = f;
@@ -352,7 +370,7 @@
 
   function setZero(m) {
     zeroMode = m;
-    htMode = false;
+    recoveryMode = false;
     nextShift = false;
     document.getElementById('cS').className = 'mp-chip' + (m === 'SMALL' ? ' on' : '');
     document.getElementById('cB').className = 'mp-chip' + (m === 'BIG' ? ' on-b' : '');
@@ -390,13 +408,15 @@
     if (pKey !== lastP) {
       lastP = pKey;
       const d = Math.abs(n) % 10;
-      const useShift = nextShift;
+
+      // अगर पिछले पीरियड में LOSS दबा था तो अब 2-2 रिकवरी मोड सक्रिय होगा
       if (nextShift) {
+        recoveryMode = true;
         trendOffset++;
         nextShift = false;
       }
 
-      const r = computePrediction(fullP, d, useShift);
+      const r = computePrediction(fullP, d, recoveryMode);
 
       const sm = document.getElementById('mpSig');
       sm.innerText = r.sig;
@@ -408,18 +428,17 @@
       document.getElementById('mpColTxt').innerText = r.c;
       document.getElementById('mpColTxt').style.color = dotColor;
 
-      const tag = useShift ? ' H/T' : '';
-      document.getElementById('mpSub').innerText = `P:${String(n).padStart(4,'0')}  ${r.formulaTxt}${tag}`;
+      document.getElementById('mpSub').innerText = `P:${String(n).padStart(4,'0')}  ${r.formulaTxt}`;
     }
   }
 
-  // चालू पीरियड लॉक रहेगा; कोई HOLD/WAIT नहीं होगा + गिनती लगातार चलती रहेगी
+  // WIN दबाने पर वापस स्क्रीनशॉट चार्ट मोड | LOSS दबाने पर अगले पीरियड से 2-2 पैटर्न रिकवरी मोड
   function rep(t) {
     if (t === 'W') {
       winCount++;
       document.getElementById('btnWin').innerText = 'WIN ' + winCount;
       lvl = 1;
-      htMode = false;
+      recoveryMode = false;
       nextShift = false;
     } else {
       const nowMs = Date.now();
@@ -428,7 +447,6 @@
       lossCount++;
       document.getElementById('btnLoss').innerText = 'LOSS ' + lossCount;
       lvl = (lvl === 1) ? 2 : 1;
-      htMode = !htMode;
       nextShift = true;
     }
     drawLvl();
