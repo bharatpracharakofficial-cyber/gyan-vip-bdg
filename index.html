@@ -249,9 +249,9 @@
     </div>
 
     <div class="mp-fb">
-      <button type="button" class="mp-btn mp-w" onclick="rep('W')">WIN</button>
+      <button type="button" class="mp-btn mp-w" id="btnWin" onclick="rep('W')">WIN 0</button>
       <div class="mp-time" id="mpTime">00s</div>
-      <button type="button" class="mp-btn mp-l" onclick="rep('L')">LOSS</button>
+      <button type="button" class="mp-btn mp-l" id="btnLoss" onclick="rep('L')">LOSS 0</button>
     </div>
   </div>
 
@@ -295,6 +295,7 @@
   }
 
   let modeSec = 60, lastP = "", lvl = 1, zeroMode = "SMALL", pIdx = 0, htRev = false, nextShift = false, isHold = false, nums = [];
+  let winCount = 0, lossCount = 0; // WIN और LOSS की कुल गिनती का काउंटर
   const sPool = [[0,2,8,2,2,2,0,2,0,9],[0,4,1,4,3,2,1,3,3,8],[0,3,1,4,8,7,1,4,6,0],[0,3,7,6,2,1,3,6,9,4]];
   const bPool = [[9,9,5,5,9,8,8,6,9,0],[5,3,9,7,6,6,8,6,3,0],[8,9,2,3,2,5,8,5,7,8],[7,1,6,6,6,8,3,6,4,6]];
 
@@ -393,11 +394,15 @@
   // चालू पीरियड लॉक रहेगा; 2 लॉस के बाद सीधे HOLD लग जाएगा ताकि 3रा-4था लॉस न हो
   function rep(t) {
     if (t === 'W') {
+      winCount++;
+      document.getElementById('btnWin').innerText = 'WIN ' + winCount;
       lvl = 1;
       htRev = false;
       nextShift = false;
       isHold = false;
     } else {
+      lossCount++;
+      document.getElementById('btnLoss').innerText = 'LOSS ' + lossCount;
       if (lvl === 1) {
         lvl = 2;
         nextShift = true;
