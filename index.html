@@ -58,7 +58,7 @@
     position: fixed;
     top: 210px;
     left: 20px;
-    width: 224px;
+    width: 230px;
     background: #0b181d;
     border: 1.5px solid #00f5c4;
     border-radius: 14px;
@@ -177,7 +177,6 @@
   }
   .mp-lvl.t { background: #00f5c4; color: #000; }
   .mp-lvl.a { background: #ffd166; color: #000; }
-  .mp-lvl.d { background: #ff4d6d; color: #fff; }
   .mp-fb { display: flex; gap: 3px; align-items: center; }
   .mp-btn {
     flex: 1;
@@ -238,16 +237,16 @@
           <span id="mpColTxt">RED</span>
         </div>
       </div>
-      <div class="mp-sub" id="mpSub">P:1153  4-9÷5=2.2</div>
+      <div class="mp-sub" id="mpSub">P:0000  SYNC</div>
     </div>
 
-    <!-- 2-लेवल लिमिट: L1 -> L2 -> HOLD (2 लॉस के बाद ब्रेक) -->
+    <!-- सिर्फ़ L1 और L2 — कोई HOLD या WAIT ऑप्शन नहीं -->
     <div class="mp-lvl-row">
       <div class="mp-lvl t" id="ml1">L1</div>
       <div class="mp-lvl" id="ml2">L2</div>
-      <div class="mp-lvl" id="ml3">HOLD</div>
     </div>
 
+    <!-- लाइव WIN / LOSS गिनती काउंटर -->
     <div class="mp-fb">
       <button type="button" class="mp-btn mp-w" id="btnWin" onclick="rep('W')">WIN 0</button>
       <div class="mp-time" id="mpTime">00s</div>
@@ -273,38 +272,75 @@
     btn.classList.toggle('on', panel.classList.toggle('highlighted'));
   }
 
-  // आपका सेव किया गया 40 पीरियड्स का असली चार्ट (1227 से 1266 तक)
+  // आपका सेव किया गया कुल 190 पीरियड्स का असली चार्ट (1227-1266 + 0128-0207 + 0218-0287)
   const savedChart = [
-    1,3,8,5,1,6,1,5,0,5,
-    4,5,6,3,9,7,6,9,0,3,
-    5,8,6,6,0,9,0,5,7,2,
-    5,6,5,6,5,7,9,4,8,7
+    1,3,8,5,1,6,1,5,0,5, 4,5,6,3,9,7,6,9,0,3,
+    5,8,6,6,0,9,0,5,7,2, 5,6,5,6,5,7,9,4,8,7,
+    8,7,3,2,2,6,4,9,0,7, 8,0,2,6,0,1,0,8,8,7,
+    7,6,1,6,5,0,4,3,2,2, 4,1,8,5,5,5,3,0,4,5,
+    9,2,8,8,7,5,5,2,8,8, 7,3,6,0,2,4,5,6,2,1,
+    4,7,0,0,7,3,7,2,9,2, 4,2,3,5,3,0,0,8,7,7,
+    1,5,7,3,2,4,6,3,0,8, 6,8,6,1,3,0,7,6,8,8,
+    3,8,1,0,5,9,2,8,1,7, 5,1,8,6,7,8,0,4,0,2,
+    5,4,5,0,8,8,5,5,7,8, 6,8,6,1,6,3,3,4,1,0,
+    1,6,0,7,1,8,6,0,7,9
   ];
 
-  // सेव चार्ट की दिशा (BIG/SMALL ट्रेंड) एनालाइज़ करने वाला फ़ंक्शन
-  function analyzeChartTrend(offset) {
-    const start = Math.max(0, savedChart.length - 10 - (offset % 30));
-    const end = savedChart.length - (offset % 30);
-    const slice = savedChart.slice(start, end);
-    const list = slice.length >= 5 ? slice : savedChart.slice(-10);
-    let bigCount = 0;
-    for (let i = 0; i < list.length; i++) {
-      if (list[i] >= 5) bigCount++;
-    }
-    return bigCount >= list.length / 2 ? "BIG" : "SMALL";
+  // सेव चार्ट से 0/Small के बाद और Big के बाद आए नंबरों की अलग लिस्ट
+  const afterSmallNums = [];
+  const afterBigNums = [];
+  for (let i = 0; i < savedChart.length - 1; i++) {
+    if (savedChart[i] <= 4) afterSmallNums.push(savedChart[i + 1]);
+    else afterBigNums.push(savedChart[i + 1]);
   }
 
-  let modeSec = 60, lastP = "", lvl = 1, zeroMode = "SMALL", pIdx = 0, htRev = false, nextShift = false, isHold = false, nums = [];
-  let winCount = 0, lossCount = 0; // WIN और LOSS की कुल गिनती का काउंटर
-  const sPool = [[0,2,8,2,2,2,0,2,0,9],[0,4,1,4,3,2,1,3,3,8],[0,3,1,4,8,7,1,4,6,0],[0,3,7,6,2,1,3,6,9,4]];
-  const bPool = [[9,9,5,5,9,8,8,6,9,0],[5,3,9,7,6,6,8,6,3,0],[8,9,2,3,2,5,8,5,7,8],[7,1,6,6,6,8,3,6,4,6]];
+  let modeSec = 60, lastP = "", lvl = 1, zeroMode = "SMALL";
+  let htMode = false;
+  let nextShift = false;
+  let trendOffset = 0;
+  let lastLossClick = 0;
+  let winCount = 0, lossCount = 0; // WIN और LOSS की लाइव गिनती
 
-  function buildNums() {
-    const pool = zeroMode === "BIG" ? bPool : sPool;
-    nums = pool[pIdx % pool.length].slice();
-    for (let i = 1; i <= 9; i++) if (Math.random() < 0.35) nums[i] = Math.floor(Math.random() * 10);
-    if (zeroMode === "BIG" && nums[0] < 5) nums[0] = 5 + Math.floor(Math.random() * 5);
-    if (zeroMode === "SMALL" && nums[0] > 4) nums[0] = Math.floor(Math.random() * 5);
+  // ग्लोबल सिंक हैश (बिना Math.random() के हर फ़ोन में एक जैसा नंबर, Big/Small और कलर)
+  function getSyncHash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return Math.abs(h);
+  }
+
+  // स्मार्ट + / - / ÷ और H/T ट्रेंड कैलकुलेशन
+  function computePrediction(fullP, d, useShift) {
+    const h = getSyncHash(fullP);
+    const pool = (zeroMode === "SMALL") ? afterSmallNums : afterBigNums;
+    const f = pool[(h + trendOffset) % pool.length];
+    const b = pool[(h + 7 + trendOffset) % pool.length];
+
+    let formulaTxt, calcVal, sig;
+
+    if (d === 0) {
+      sig = zeroMode; // 0 पर यूज़र की चुनी हुई दिशा (0:S या 0:B)
+      calcVal = f;
+      formulaTxt = `0:लॉक`;
+    } else if (useShift) {
+      calcVal = +((f + b) / 2).toFixed(1);
+      formulaTxt = `(${f}+${b})÷2=${calcVal}`;
+      sig = calcVal >= 4.5 ? "BIG" : "SMALL";
+      if (htMode) sig = (sig === "BIG") ? "SMALL" : "BIG";
+    } else {
+      calcVal = +(Math.abs(f - (b / 5))).toFixed(1);
+      formulaTxt = `${f}-${b}÷5=${calcVal}`;
+      sig = (h % 10) >= 5 ? "BIG" : "SMALL";
+    }
+
+    let sn = f;
+    if (sig === "BIG" && sn < 5) sn = 5 + (sn % 5);
+    if (sig === "SMALL" && sn > 4) sn = sn % 5;
+
+    const c = (sn === 0 || sn === 5) ? "VIOLET" : (sn % 2 === 0 ? "RED" : "GREEN");
+    return { sn, sig, c, formulaTxt };
   }
 
   function setMode(s) {
@@ -315,105 +351,85 @@
   }
 
   function setZero(m) {
-    zeroMode = m; pIdx = 0; htRev = false; nextShift = false; isHold = false; lvl = 1;
+    zeroMode = m;
+    htMode = false;
+    nextShift = false;
     document.getElementById('cS').className = 'mp-chip' + (m === 'SMALL' ? ' on' : '');
     document.getElementById('cB').className = 'mp-chip' + (m === 'BIG' ? ' on-b' : '');
-    buildNums(); drawLvl(); lastP = ""; tick();
+    lastP = ""; tick();
   }
 
   function drawLvl() {
-    document.getElementById('ml1').className = 'mp-lvl' + (!isHold && lvl === 1 ? ' t' : '');
-    document.getElementById('ml2').className = 'mp-lvl' + (!isHold && lvl === 2 ? ' a' : '');
-    document.getElementById('ml3').className = 'mp-lvl' + (isHold ? ' d' : '');
+    document.getElementById('ml1').className = 'mp-lvl' + (lvl === 1 ? ' t' : '');
+    document.getElementById('ml2').className = 'mp-lvl' + (lvl === 2 ? ' a' : '');
   }
 
   function tick() {
     const now = new Date();
-    const um = now.getUTCHours() * 60 + now.getUTCMinutes(), us = now.getUTCSeconds();
-    let n, rem;
-    if (modeSec === 60) { n = um + 1; rem = 60 - us; }
-    else { n = Math.floor((um * 60 + us) / 30) + 1; rem = 30 - (us % 30); }
-    const pKey = modeSec + "_" + n;
+    const y = now.getUTCFullYear();
+    const mo = String(now.getUTCMonth() + 1).padStart(2, '0');
+    const da = String(now.getUTCDate()).padStart(2, '0');
+    const um = now.getUTCHours() * 60 + now.getUTCMinutes();
+    const us = now.getUTCSeconds();
+
+    let n, rem, prefix;
+    if (modeSec === 60) {
+      n = um + 1;
+      rem = 60 - us;
+      prefix = '10001';
+    } else {
+      n = Math.floor((um * 60 + us) / 30) + 1;
+      rem = 30 - (us % 30);
+      prefix = '10005';
+    }
+
+    const fullP = `${y}${mo}${da}${prefix}${String(n).padStart(4, '0')}`;
+    const pKey = modeSec + "_" + fullP;
     document.getElementById('mpTime').innerText = String(rem).padStart(2, '0') + 's';
 
     if (pKey !== lastP) {
       lastP = pKey;
       const d = Math.abs(n) % 10;
-
-      // अगर लगातार 2 लॉस के बाद HOLD लगा था, तो नया पीरियड आने पर L1 पर रीसेट होकर चार्ट एनालाइज़ होगा
-      const useChartTrend = nextShift;
-      if (d === 0 || nextShift) {
-        pIdx++;
+      const useShift = nextShift;
+      if (nextShift) {
+        trendOffset++;
         nextShift = false;
-        buildNums();
       }
 
-      if (isHold) {
-        const sm = document.getElementById('mpSig');
-        sm.innerText = "WAIT";
-        sm.style.color = "#ff4d6d";
-        document.getElementById('mpNum').innerText = "-";
-        document.getElementById('mpDot').style.background = "#ff4d6d";
-        document.getElementById('mpColTxt').innerText = "HOLD";
-        document.getElementById('mpColTxt').style.color = "#ff4d6d";
-        document.getElementById('mpSub').innerText = `P:${n}  2-LOSS STOP`;
-        return;
-      }
-
-      const f = nums[d], b = nums[(d + 5) % 10];
-      const calcVal = +(f - (b / 5)).toFixed(1);
-      const diff = Math.abs(f - b), mod = diff % 5;
-
-      let sig = useChartTrend
-        ? analyzeChartTrend(pIdx)
-        : ((d === 0) ? zeroMode : ((mod <= 2) ? "SMALL" : "BIG"));
-
-      if (d !== 0 && htRev && !useChartTrend) sig = (sig === "BIG") ? "SMALL" : "BIG";
-
-      let sn = f;
-      if (sig === "BIG" && sn < 5) sn = 5 + (mod % 5);
-      if (sig === "SMALL" && sn > 4) sn = mod % 5;
-      const c = (sn === 0 || sn === 5) ? "VIOLET" : (sn % 2 === 0 ? "RED" : "GREEN");
+      const r = computePrediction(fullP, d, useShift);
 
       const sm = document.getElementById('mpSig');
-      sm.innerText = sig;
-      sm.style.color = sig === "BIG" ? "#ffd166" : "#00f5c4";
+      sm.innerText = r.sig;
+      sm.style.color = r.sig === "BIG" ? "#ffd166" : "#00f5c4";
 
-      document.getElementById('mpNum').innerText = sn;
-      const dotColor = c === "RED" ? "#ff4d6d" : (c === "GREEN" ? "#00e676" : "#b388ff");
+      document.getElementById('mpNum').innerText = r.sn;
+      const dotColor = r.c === "RED" ? "#ff4d6d" : (r.c === "GREEN" ? "#00e676" : "#b388ff");
       document.getElementById('mpDot').style.background = dotColor;
-      document.getElementById('mpColTxt').innerText = c;
+      document.getElementById('mpColTxt').innerText = r.c;
       document.getElementById('mpColTxt').style.color = dotColor;
 
-      document.getElementById('mpSub').innerText = d === 0
-        ? `P:${n}  0:लॉक`
-        : `P:${n}  ${f}-${b}÷5=${calcVal}${useChartTrend ? ' C' : ''}`;
+      const tag = useShift ? ' H/T' : '';
+      document.getElementById('mpSub').innerText = `P:${String(n).padStart(4,'0')}  ${r.formulaTxt}${tag}`;
     }
   }
 
-  // चालू पीरियड लॉक रहेगा; 2 लॉस के बाद सीधे HOLD लग जाएगा ताकि 3रा-4था लॉस न हो
+  // चालू पीरियड लॉक रहेगा; कोई HOLD/WAIT नहीं होगा + गिनती लगातार चलती रहेगी
   function rep(t) {
     if (t === 'W') {
       winCount++;
       document.getElementById('btnWin').innerText = 'WIN ' + winCount;
       lvl = 1;
-      htRev = false;
+      htMode = false;
       nextShift = false;
-      isHold = false;
     } else {
+      const nowMs = Date.now();
+      if (nowMs - lastLossClick < 800) return;
+      lastLossClick = nowMs;
       lossCount++;
       document.getElementById('btnLoss').innerText = 'LOSS ' + lossCount;
-      if (lvl === 1) {
-        lvl = 2;
-        nextShift = true;
-      } else {
-        // 2 लेवल पूरा होते ही HOLD (ब्रेक) सक्रिय
-        isHold = true;
-        lvl = 1;
-        nextShift = true;
-        lastP = "";
-        tick();
-      }
+      lvl = (lvl === 1) ? 2 : 1;
+      htMode = !htMode;
+      nextShift = true;
     }
     drawLvl();
   }
@@ -451,15 +467,14 @@
     window.addEventListener('mouseup', end);
   }
 
-  // मिनी बॉक्स को स्क्रीन के बीच में सेट करें
   const mpEl = document.getElementById('miniPanel');
-  mpEl.style.left = Math.max(10, (window.innerWidth - 224) / 2) + 'px';
+  mpEl.style.left = Math.max(10, (window.innerWidth - 230) / 2) + 'px';
   mpEl.style.top = '210px';
 
   makeSmoothDraggable(mpEl, document.getElementById('mpHead'));
   makeSmoothDraggable(document.getElementById('miniLogo'), document.getElementById('miniLogo'), () => toggleMini(true));
 
-  buildNums(); drawLvl(); tick();
+  drawLvl(); tick();
   setInterval(tick, 1000);
 </script>
 </body>
