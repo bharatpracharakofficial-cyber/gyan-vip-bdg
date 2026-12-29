@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Gyan VIP BDG</title>
 <link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://bdg521.com">
-<link rel="dns-prefetch" href="https://bdg521.com">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -47,15 +45,14 @@
     cursor: move;
     touch-action: none;
     user-select: none;
-    will-change: left, top;
   }
   .mini-logo span { font-size: 7px; font-weight: 900; color: #ffd166; line-height: 1.05; text-align: center; }
 
   .mini-panel {
     position: fixed;
-    top: 210px;
+    top: 190px;
     left: 20px;
-    width: 230px;
+    width: 236px;
     background: #0b181d;
     border: 1.5px solid #00f5c4;
     border-radius: 14px;
@@ -65,36 +62,17 @@
     text-align: center;
     touch-action: none;
     user-select: none;
-    will-change: left, top;
-  }
-  .mini-panel.highlighted,
-  .mini-panel.p1-alert {
-    border: 2.5px solid #ffd166 !important;
-    background: #12241e !important;
-    box-shadow: 0 0 18px rgba(255, 209, 102, 0.85) !important;
   }
   .mp-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 4px;
+    margin-bottom: 5px;
     padding: 2px 2px 4px;
     cursor: move;
     touch-action: none;
   }
   .mp-title { font-size: 9px; font-weight: 900; color: #ffd166; letter-spacing: 0.3px; }
-  .mp-head-btns { display: flex; gap: 4px; align-items: center; }
-  .mp-hl {
-    background: #2b4a50;
-    color: #ffd166;
-    border: 1px solid #ffd16688;
-    border-radius: 5px;
-    padding: 1px 5px;
-    font-size: 9px;
-    font-weight: 900;
-    cursor: pointer;
-  }
-  .mp-hl.on { background: #ffd166; color: #000; }
   .mp-hide {
     background: #ff4d6d;
     color: #fff;
@@ -105,10 +83,10 @@
     font-weight: 900;
     cursor: pointer;
   }
-  .mp-controls { display: flex; gap: 3px; margin-bottom: 4px; }
+  .mp-controls { display: flex; gap: 3px; margin-bottom: 5px; }
   .mp-chip {
     flex: 1;
-    padding: 3px 1px;
+    padding: 4px 1px;
     font-size: 8px;
     font-weight: bold;
     border-radius: 5px;
@@ -119,19 +97,19 @@
   }
   .mp-chip.on { background: #00f5c4; color: #000; border-color: #7affdf; }
   .mp-chip.on-b { background: #ffd166; color: #000; border-color: #ffe8a3; }
+
   .mp-res {
     background: #061014;
     border: 1px solid #1e4248;
     border-radius: 9px;
-    padding: 5px 4px;
-    margin-bottom: 4px;
+    padding: 6px 5px;
+    margin-bottom: 5px;
   }
   .mp-main-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 4px;
-    padding: 1px 3px;
   }
   .mp-num-badge {
     font-size: 16px;
@@ -155,63 +133,71 @@
     border-radius: 7px;
     padding: 3px 6px;
   }
-  .mp-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    display: inline-block;
-  }
-  .mp-sub { font-size: 9px; color: #ffd166; margin-top: 4px; font-weight: bold; }
-  .mp-p1-badge {
-    display: none;
-    margin-top: 4px;
-    background: #ffd166;
-    color: #000;
-    font-size: 9px;
-    font-weight: 900;
-    padding: 2px 5px;
-    border-radius: 5px;
-    letter-spacing: 0.3px;
-  }
-  .mp-prev-row {
+  .mp-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .mp-sub {
     display: flex;
-    gap: 3px;
-    margin-bottom: 4px;
-  }
-  .mp-prev-btn {
-    flex: 1;
-    font-size: 8px;
-    font-weight: 900;
-    padding: 4px 2px;
-    border-radius: 5px;
-    background: #102024;
-    color: #9ec0c5;
-    border: 1px solid #244348;
-    cursor: pointer;
-  }
-  .mp-prev-btn.active-s { background: #00f5c4; color: #000; border-color: #7affdf; }
-  .mp-prev-btn.active-b { background: #ffd166; color: #000; border-color: #ffe8a3; }
-  .mp-fb { display: flex; gap: 3px; align-items: center; }
-  .mp-btn {
-    flex: 1;
-    padding: 4px 2px;
-    border: none;
-    border-radius: 5px;
+    justify-content: space-between;
+    align-items: center;
     font-size: 9px;
-    font-weight: 900;
-    color: #fff;
-    cursor: pointer;
-  }
-  .mp-w { background: #1b9e8f; }
-  .mp-l { background: #e03152; }
-  .mp-time {
-    font-size: 9px;
+    color: #ffd166;
+    margin-top: 5px;
     font-weight: bold;
+  }
+  .mp-time {
     color: #00f5c4;
     background: #0f2125;
-    padding: 3px 5px;
-    border-radius: 5px;
+    padding: 1px 6px;
+    border-radius: 4px;
     border: 1px solid #1f454c;
+  }
+
+  .mp-calc-box {
+    background: #061014;
+    border: 1px solid #1e4248;
+    border-radius: 8px;
+    padding: 5px;
+  }
+  .mp-calc-row {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .mp-calc-in {
+    width: 44px;
+    background: #102429;
+    border: 1px solid #2b4a50;
+    border-radius: 5px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    text-align: center;
+    padding: 4px 2px;
+    outline: none;
+  }
+  .mp-calc-in::placeholder { color: #6c8e93; font-size: 8px; }
+  .mp-ops { display: flex; flex: 1; gap: 2px; }
+  .mp-op {
+    flex: 1;
+    background: #142a30;
+    border: 1px solid #2b4a50;
+    border-radius: 4px;
+    color: #ffd166;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 4px 0;
+    cursor: pointer;
+  }
+  .mp-op.on { background: #ffd166; color: #000; border-color: #ffe8a3; }
+  .mp-calc-out {
+    font-size: 9px;
+    font-weight: 900;
+    color: #00f5c4;
+    background: #0f2125;
+    border: 1px solid #1f454c;
+    border-radius: 5px;
+    padding: 3px 4px;
+    min-height: 18px;
   }
 </style>
 </head>
@@ -226,10 +212,7 @@
   <div class="mini-panel" id="miniPanel">
     <div class="mp-head" id="mpHead">
       <div class="mp-title">✥ GYAN VIP BDG 🔒</div>
-      <div class="mp-head-btns">
-        <button type="button" class="mp-hl" id="hlBtn" onclick="toggleHighlight()" title="हाइलाइट">★</button>
-        <button type="button" class="mp-hide" onclick="toggleMini(false)">X</button>
-      </div>
+      <button type="button" class="mp-hide" onclick="toggleMini(false)">X</button>
     </div>
 
     <div class="mp-controls">
@@ -241,51 +224,48 @@
 
     <div class="mp-res">
       <div class="mp-main-row">
-        <div class="mp-num-badge" id="mpNum">4</div>
+        <div class="mp-num-badge" id="mpNum">0</div>
         <div class="mp-sig" id="mpSig">SMALL</div>
-        <div class="mp-col-badge" id="mpCol">
+        <div class="mp-col-badge">
           <span class="mp-dot" id="mpDot"></span>
-          <span id="mpColTxt">RED</span>
+          <span id="mpColTxt">VIOLET</span>
         </div>
       </div>
-      <div class="mp-sub" id="mpSub">P:0000  SYNC</div>
-      <div class="mp-p1-badge" id="p1Badge">★ पीरियड 1 - यहाँ बेट लो</div>
+      <div class="mp-sub">
+        <span id="mpPeriod">P:0000</span>
+        <span class="mp-time" id="mpTime">00s</span>
+      </div>
     </div>
 
-    <div class="mp-prev-row">
-      <button type="button" class="mp-prev-btn" id="prevSBtn" onclick="setPrevResult('SMALL')">पिछला: S</button>
-      <button type="button" class="mp-prev-btn" id="prevBBtn" onclick="setPrevResult('BIG')">पिछला: B</button>
-    </div>
-
-    <div class="mp-fb">
-      <button type="button" class="mp-btn mp-w" id="btnWin" onclick="rep('W')">WIN</button>
-      <div class="mp-time" id="mpTime">00s</div>
-      <button type="button" class="mp-btn mp-l" id="btnLoss" onclick="rep('L')">LOSS</button>
+    <div class="mp-calc-box">
+      <div class="mp-calc-row">
+        <input type="number" class="mp-calc-in" id="inF" placeholder="आगे" oninput="runCalc()" value="7">
+        <div class="mp-ops">
+          <button type="button" class="mp-op on" id="opMD" onclick="setOp('MD')" title="f - b ÷ 5">-</button>
+          <button type="button" class="mp-op" id="opPD" onclick="setOp('PD')" title="f + b ÷ 5">+</button>
+          <button type="button" class="mp-op" id="opMul" onclick="setOp('MUL')" title="f × b">×</button>
+          <button type="button" class="mp-op" id="opDiv" onclick="setOp('DIV')" title="f ÷ b">÷</button>
+          <button type="button" class="mp-op" id="opPct" onclick="setOp('PCT')" title="f - b%">%</button>
+        </div>
+        <input type="number" class="mp-calc-in" id="inB" placeholder="पीछे" oninput="runCalc()" value="5">
+      </div>
+      <div class="mp-calc-out" id="calcOut">7 - 5÷5 = 6 → BIG</div>
     </div>
   </div>
 
 <script>
   const ADMIN_PIN = "7023";
-  const DB_URL = "https://bharat-pracharak-default-rtdb.firebaseio.com/gyan_vip_state.json";
+  let modeSec = 60, zeroMode = "SMALL", lastP = "", calcOp = "MD";
 
   function checkAdminPin() {
-    const isSaved = sessionStorage.getItem("gyan_admin_ok") === "yes";
-    if (isSaved) return true;
-    const entered = prompt("सिर्फ़ एडमिन पिन डालें:");
+    if (sessionStorage.getItem("gyan_admin_ok") === "yes") return true;
+    const entered = prompt("एडमिन पिन डालें:");
     if (entered === ADMIN_PIN) {
       sessionStorage.setItem("gyan_admin_ok", "yes");
       return true;
     }
-    if (entered !== null) {
-      alert("गलत पिन! सिर्फ़ एडमिन ही बदल सकता है।");
-    }
+    if (entered !== null) alert("गलत पिन!");
     return false;
-  }
-
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
-    });
   }
 
   function toggleMini(show) {
@@ -293,277 +273,138 @@
     document.getElementById('miniLogo').style.display = show ? 'none' : 'flex';
   }
 
-  function toggleHighlight() {
-    const panel = document.getElementById('miniPanel');
-    const btn = document.getElementById('hlBtn');
-    btn.classList.toggle('on', panel.classList.toggle('highlighted'));
-  }
-
-  const savedChart = [
-    1,3,8,5,1,6,1,5,0,5, 4,5,6,3,9,7,6,9,0,3,
-    5,8,6,6,0,9,0,5,7,2, 5,6,5,6,5,7,9,4,8,7,
-    8,7,3,2,2,6,4,9,0,7, 8,0,2,6,0,1,0,8,8,7,
-    7,6,1,6,5,0,4,3,2,2, 4,1,8,5,5,5,3,0,4,5,
-    9,2,8,8,7,5,5,2,8,8, 7,3,6,0,2,4,5,6,2,1,
-    4,7,0,0,7,3,7,2,9,2, 4,2,3,5,3,0,0,8,7,7,
-    1,5,7,3,2,4,6,3,0,8, 6,8,6,1,3,0,7,6,8,8,
-    3,8,1,0,5,9,2,8,1,7, 5,1,8,6,7,8,0,4,0,2,
-    5,4,5,0,8,8,5,5,7,8, 6,8,6,1,6,3,3,4,1,0,
-    1,6,0,7,1,8,6,0,7,9,
-    0,1,6,0,7,1,8,6,0,7, 9,3,9,4,9,3,4,5,0,1,
-    0,8,6,6,4,2,2,8,7,3, 1,9,2,4,1,2,0,8,6,0,
-    3,9,0,8,4,2,3,2,9,6,
-    5,7,1,5,2,1,0,9,5,5,
-    8,1,2,1,0,0,5,3,3,0, 9,5,9,1,9,9,5,0,1,2,
-    3,0,5,8,8,1,6,5,9,6, 9,8,5,4,2,4,1,5,6,7,
-    2,1,0,8,9,4,8,6,1,5, 3,2,5,8,9,6,8,1,1,2,
-    6,9,1,3,4,8,1,8,8,0, 1,3,5,7,1,5,2,1,0,9,
-    5,5,1,3,7,2,1,3,7,2, 3,9,4,3,3,1,1,1,8,3,
-    5,5,5,3,0,4,5,9,2,8,
-    0,2,4,5,6,2,1,4,7,0, 0,7,3,7,2,9,2,4,2,3,
-    5,3,0,0,8,7,7,5,9,0, 0,0,6,4,9,0,5,1,5,7,
-    3,2,4,6,3,0,8,6,8,6, 0,5,9,2,8,1,7,5,1,8,
-    6,7,8,0,4,0,2,5,4,5, 0,8,8,5,5,7,8,6,8,6,
-    7,1,8,6,0,7,9,3,9,4, 9,3,4,5,0,1,0,8,6,6,
-    4,2,2,8,7,3,1,9,2,4, 4,8,4,6,8,8,7,9,8,5,
-    7,9,5,1,5,4,9,0,1,8, 1,0,8,5,7,7,9,2,0,3,
-    9,9,5,5,5,2,0,7,8,2, 7,3,2,9,9,3,8,3,8,5,
-    6,7,1,4,6,1,0,0,6,0, 0,2,3,8,4,6,0,0,4,1,
-    3,0,3,6,0,2,1,0,2,9, 4,3,6,5,8,2,1,3,8,8,
-    9,6,1,5,5,5,3,4,1,4, 9,9,8,5,2,7,7,4,4,9,
-    6,1,7,3,7,6,5,9,7,0
-  ];
-
-  const afterSmallNums = [];
-  const afterBigNums = [];
-  for (let i = 0; i < savedChart.length - 1; i++) {
-    if (savedChart[i] <= 4) afterSmallNums.push(savedChart[i + 1]);
-    else afterBigNums.push(savedChart[i + 1]);
-  }
-
-  let modeSec = 60, lastP = "", zeroMode = "SMALL";
-  let nextShift = false;
-  let trendOffset = 0;
-  let lastLossClick = 0;
-  let lastSyncTs = 0;
-  let prevSide = "";
-  let prevStreak = 0;
-
-  function updatePrevUI() {
-    const sBtn = document.getElementById('prevSBtn');
-    const bBtn = document.getElementById('prevBBtn');
-    sBtn.className = 'mp-prev-btn' + (prevSide === 'SMALL' ? ' active-s' : '');
-    bBtn.className = 'mp-prev-btn' + (prevSide === 'BIG' ? ' active-b' : '');
-  }
-
-  function setPrevResult(side) {
-    if (!checkAdminPin()) return;
-    if (prevSide === side) prevStreak++;
-    else {
-      prevSide = side;
-      prevStreak = 1;
-    }
-    updatePrevUI();
-    pushState();
-  }
-
-  function pushState() {
-    const payload = {
-      zeroMode,
-      nextShift,
-      trendOffset,
-      prevSide,
-      prevStreak,
-      ts: Date.now()
-    };
-    lastSyncTs = payload.ts;
-    fetch(DB_URL, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    }).catch(() => {});
-  }
-
-  function pullState() {
-    fetch(DB_URL + "?t=" + Date.now())
-      .then(res => res.json())
-      .then(data => {
-        if (!data || !data.ts || data.ts <= lastSyncTs) return;
-        lastSyncTs = data.ts;
-
-        const zeroChanged = (data.zeroMode ?? "SMALL") !== zeroMode;
-
-        zeroMode = data.zeroMode ?? "SMALL";
-        nextShift = !!data.nextShift;
-        trendOffset = data.trendOffset ?? 0;
-        prevSide = data.prevSide ?? "";
-        prevStreak = data.prevStreak ?? 0;
-
-        document.getElementById('cS').className = 'mp-chip' + (zeroMode === 'SMALL' ? ' on' : '');
-        document.getElementById('cB').className = 'mp-chip' + (zeroMode === 'BIG' ? ' on-b' : '');
-        updatePrevUI();
-
-        if (zeroChanged) {
-          lastP = "";
-          tick();
-        }
-      })
-      .catch(() => {});
-  }
-
-  function getSyncHash(str) {
-    let h = 2166136261;
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return Math.abs(h);
-  }
-
-  function computePrediction(fullP, d, useShift) {
-    const h = getSyncHash(fullP);
-    const poolBase = (zeroMode === "SMALL") ? afterSmallNums : afterBigNums;
-    const pool = (prevSide === "BIG") ? afterBigNums : (prevSide === "SMALL" ? afterSmallNums : poolBase);
-    const f = pool[(h + trendOffset) % pool.length];
-    const b = pool[(h + 7 + trendOffset + prevStreak) % pool.length];
-
-    let formulaTxt, calcVal, sig;
-
-    if (d === 0) {
-      sig = zeroMode;
-      calcVal = f;
-      formulaTxt = `0:लॉक`;
-    } else if (useShift) {
-      calcVal = +((f + b) / 2).toFixed(1);
-      formulaTxt = `(${f}+${b})÷2=${calcVal}`;
-      sig = calcVal >= 4.5 ? "BIG" : "SMALL";
-    } else {
-      calcVal = +(Math.abs(f - (b / 5))).toFixed(1);
-      formulaTxt = `${f}-${b}÷5=${calcVal}`;
-      sig = (h % 10) >= 5 ? "BIG" : "SMALL";
-      if (prevStreak >= 3 && sig === prevSide) {
-        sig = (prevSide === "BIG") ? "SMALL" : "BIG";
-      }
-    }
-
-    // यहाँ SMALL को BIG और BIG को SMALL उल्टा किया गया है
-    sig = (sig === "BIG") ? "SMALL" : "BIG";
-
-    let sn = f;
-    if (sig === "BIG" && sn < 5) sn = 5 + (sn % 5);
-    if (sig === "SMALL" && sn > 4) sn = sn % 5;
-
-    const c = (sn === 0 || sn === 5) ? "VIOLET" : (sn % 2 === 0 ? "RED" : "GREEN");
-    return { sn, sig, c, formulaTxt };
-  }
-
   function setMode(s) {
     modeSec = s;
     document.getElementById('c30').className = 'mp-chip' + (s === 30 ? ' on' : '');
     document.getElementById('c60').className = 'mp-chip' + (s === 60 ? ' on' : '');
-    lastP = ""; tick();
+    lastP = "";
+    tick();
   }
 
   function setZero(m) {
     if (!checkAdminPin()) return;
     zeroMode = m;
-    nextShift = false;
     document.getElementById('cS').className = 'mp-chip' + (m === 'SMALL' ? ' on' : '');
     document.getElementById('cB').className = 'mp-chip' + (m === 'BIG' ? ' on-b' : '');
-    lastP = ""; tick();
-    pushState();
+    lastP = "";
+    tick();
+  }
+
+  function setOp(op) {
+    calcOp = op;
+    ['MD', 'PD', 'MUL', 'DIV', 'PCT'].forEach(k => {
+      document.getElementById('op' + (k === 'MD' ? 'MD' : k === 'PD' ? 'PD' : k === 'MUL' ? 'Mul' : k === 'DIV' ? 'Div' : 'Pct'))
+        .className = 'mp-op' + (op === k ? ' on' : '');
+    });
+    runCalc();
+  }
+
+  function runCalc() {
+    const f = parseFloat(document.getElementById('inF').value);
+    const b = parseFloat(document.getElementById('inB').value);
+    const out = document.getElementById('calcOut');
+
+    if (isNaN(f) || isNaN(b)) {
+      out.innerText = "आगे और पीछे नंबर डालें";
+      out.style.color = "#ffd166";
+      return;
+    }
+
+    let val = 0, txt = "";
+    if (calcOp === 'MD') {
+      val = +(f - (b / 5)).toFixed(2);
+      txt = `${f} - ${b}÷5 = ${val}`;
+    } else if (calcOp === 'PD') {
+      val = +(f + (b / 5)).toFixed(2);
+      txt = `${f} + ${b}÷5 = ${val}`;
+    } else if (calcOp === 'MUL') {
+      val = +(f * b).toFixed(2);
+      txt = `${f} × ${b} = ${val}`;
+    } else if (calcOp === 'DIV') {
+      if (b === 0) {
+        out.innerText = "0 से भाग नहीं होता";
+        out.style.color = "#ff4d6d";
+        return;
+      }
+      val = +(f / b).toFixed(2);
+      txt = `${f} ÷ ${b} = ${val}`;
+    } else if (calcOp === 'PCT') {
+      // सटीक प्रतिशत घटाव: जैसे 7 - 5% = 6.65
+      val = +(f - (f * b / 100)).toFixed(2);
+      txt = `${f} - ${b}% = ${val}`;
+    }
+
+    const sig = (Math.abs(Math.floor(val)) % 10) >= 5 ? "BIG" : "SMALL";
+    out.innerText = `${txt} → ${sig}`;
+    out.style.color = sig === "BIG" ? "#ffd166" : "#00f5c4";
   }
 
   function tick() {
     const now = new Date();
-    const y = now.getUTCFullYear();
-    const mo = String(now.getUTCMonth() + 1).padStart(2, '0');
-    const da = String(now.getUTCDate()).padStart(2, '0');
     const um = now.getUTCHours() * 60 + now.getUTCMinutes();
     const us = now.getUTCSeconds();
 
-    let n, rem, prefix;
+    let n, rem;
     if (modeSec === 60) {
       n = um + 1;
       rem = 60 - us;
-      prefix = '10001';
     } else {
       n = Math.floor((um * 60 + us) / 30) + 1;
       rem = 30 - (us % 30);
-      prefix = '10005';
     }
 
-    const fullP = `${y}${mo}${da}${prefix}${String(n).padStart(4, '0')}`;
-    const pKey = modeSec + "_" + fullP;
     document.getElementById('mpTime').innerText = String(rem).padStart(2, '0') + 's';
+    const pStr = String(n).padStart(4, '0');
 
-    if (pKey !== lastP) {
-      lastP = pKey;
-      const d = Math.abs(n) % 10;
-      const useShift = nextShift;
-      if (nextShift) {
-        trendOffset++;
-        nextShift = false;
-        pushState();
-      }
+    if (modeSec + "_" + pStr !== lastP) {
+      lastP = modeSec + "_" + pStr;
+      const d = n % 10;
 
-      const r = computePrediction(fullP, d, useShift);
-
-      const sm = document.getElementById('mpSig');
-      sm.innerText = r.sig;
-      sm.style.color = r.sig === "BIG" ? "#ffd166" : "#00f5c4";
-
-      document.getElementById('mpNum').innerText = r.sn;
-      const dotColor = r.c === "RED" ? "#ff4d6d" : (r.c === "GREEN" ? "#00e676" : "#b388ff");
-      document.getElementById('mpDot').style.background = dotColor;
-      document.getElementById('mpColTxt').innerText = r.c;
-      document.getElementById('mpColTxt').style.color = dotColor;
-
-      document.getElementById('mpSub').innerText = `P:${String(n).padStart(4,'0')}  ${r.formulaTxt}`;
-
-      const panel = document.getElementById('miniPanel');
-      const p1Badge = document.getElementById('p1Badge');
-      if (d === 1) {
-        panel.classList.add('p1-alert');
-        p1Badge.style.display = 'block';
+      // 0 पर आपका लॉक (0:S / 0:B), बाकी राउंड रैंडम
+      let sig, num;
+      if (d === 0) {
+        sig = zeroMode;
+        num = sig === "BIG" ? 5 + Math.floor(Math.random() * 5) : Math.floor(Math.random() * 5);
       } else {
-        panel.classList.remove('p1-alert');
-        p1Badge.style.display = 'none';
+        num = Math.floor(Math.random() * 10);
+        sig = num >= 5 ? "BIG" : "SMALL";
       }
+
+      const col = (num === 0 || num === 5) ? "VIOLET" : (num % 2 === 0 ? "RED" : "GREEN");
+      const dotColor = col === "RED" ? "#ff4d6d" : (col === "GREEN" ? "#00e676" : "#b388ff");
+
+      document.getElementById('mpNum').innerText = num;
+      const sigEl = document.getElementById('mpSig');
+      sigEl.innerText = sig;
+      sigEl.style.color = sig === "BIG" ? "#ffd166" : "#00f5c4";
+
+      document.getElementById('mpDot').style.background = dotColor;
+      const colEl = document.getElementById('mpColTxt');
+      colEl.innerText = col;
+      colEl.style.color = dotColor;
+
+      document.getElementById('mpPeriod').innerText = (d === 0) ? `P:${pStr} (0:लॉक)` : `P:${pStr}`;
     }
   }
 
-  function rep(t) {
-    if (!checkAdminPin()) return;
-    if (t === 'W') {
-      nextShift = false;
-    } else {
-      const nowMs = Date.now();
-      if (nowMs - lastLossClick < 800) return;
-      lastLossClick = nowMs;
-      nextShift = true;
-    }
-    pushState();
-  }
-
-  function makeSmoothDraggable(el, handle, onTap) {
-    let dragging = false, moved = false, startX = 0, startY = 0, startLeft = 0, startTop = 0;
+  function makeDraggable(el, handle, onTap) {
+    let dragging = false, moved = false, sx = 0, sy = 0, sl = 0, st = 0;
     function start(e) {
-      if (e.target.closest('button')) return;
+      if (e.target.closest('button') || e.target.closest('input')) return;
       const pt = e.touches ? e.touches[0] : e;
       dragging = true; moved = false;
-      startX = pt.clientX; startY = pt.clientY;
-      const rect = el.getBoundingClientRect();
-      startLeft = rect.left; startTop = rect.top;
+      sx = pt.clientX; sy = pt.clientY;
+      const r = el.getBoundingClientRect();
+      sl = r.left; st = r.top;
     }
     function move(e) {
       if (!dragging) return;
       const pt = e.touches ? e.touches[0] : e;
-      const dx = pt.clientX - startX, dy = pt.clientY - startY;
+      const dx = pt.clientX - sx, dy = pt.clientY - sy;
       if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-      el.style.left = Math.max(0, Math.min(startLeft + dx, window.innerWidth - el.offsetWidth)) + 'px';
-      el.style.top = Math.max(0, Math.min(startTop + dy, window.innerHeight - el.offsetHeight)) + 'px';
-      el.style.right = 'auto'; el.style.transform = 'none';
+      el.style.left = Math.max(0, Math.min(sl + dx, window.innerWidth - el.offsetWidth)) + 'px';
+      el.style.top = Math.max(0, Math.min(st + dy, window.innerHeight - el.offsetHeight)) + 'px';
+      el.style.right = 'auto';
       if (e.cancelable) e.preventDefault();
     }
     function end() {
@@ -580,15 +421,13 @@
   }
 
   const mpEl = document.getElementById('miniPanel');
-  mpEl.style.left = Math.max(10, (window.innerWidth - 230) / 2) + 'px';
-  mpEl.style.top = '210px';
+  mpEl.style.left = Math.max(10, (window.innerWidth - 236) / 2) + 'px';
+  makeDraggable(mpEl, document.getElementById('mpHead'));
+  makeDraggable(document.getElementById('miniLogo'), document.getElementById('miniLogo'), () => toggleMini(true));
 
-  makeSmoothDraggable(mpEl, document.getElementById('mpHead'));
-  makeSmoothDraggable(document.getElementById('miniLogo'), document.getElementById('miniLogo'), () => toggleMini(true));
-
-  updatePrevUI(); tick(); pullState();
+  runCalc();
+  tick();
   setInterval(tick, 1000);
-  setInterval(pullState, 1500);
 </script>
 </body>
 </html>
