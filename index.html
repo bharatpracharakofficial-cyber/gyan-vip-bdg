@@ -35,9 +35,9 @@
     width: 50px;
     height: 50px;
     border-radius: 50%;
-    background: linear-gradient(145deg, #3c2e0a, #1c1504);
+    background: linear-gradient(145deg, #3c2e0a, #1a1203);
     border: 2px solid #ffd166;
-    box-shadow: 0 6px 14px rgba(0,0,0,0.65), inset 0 2px 4px rgba(255,209,102,0.4);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.7), inset 0 2px 4px rgba(255,209,102,0.45);
     z-index: 99998;
     display: none;
     flex-direction: column;
@@ -49,14 +49,14 @@
   }
   .mini-logo span { font-size: 7.5px; font-weight: 900; color: #ffd166; line-height: 1.05; text-align: center; }
 
-  /* 3D प्रीमियम डैशबोर्ड फ्रेम */
+  /* नया यूनिक 3D रॉयल-डार्क + गोल्डन फ्रेम */
   .mini-panel {
     position: fixed;
     top: 180px;
     left: 20px;
-    width: 274px;
-    background: linear-gradient(160deg, #10262c 0%, #071317 55%, #040b0e 100%);
-    border: 2px solid #00f5c4;
+    width: 278px;
+    background: linear-gradient(155deg, #1b1736 0%, #0f0d21 55%, #070612 100%);
+    border: 2px solid #ffd166;
     border-radius: 18px;
     padding: 9px 10px 10px;
     z-index: 99999;
@@ -65,10 +65,10 @@
     touch-action: none;
     user-select: none;
     box-shadow:
-      0 14px 28px rgba(0, 0, 0, 0.78),
-      0 0 18px rgba(0, 245, 196, 0.35),
-      inset 0 2px 3px rgba(255, 255, 255, 0.16),
-      inset 0 -3px 6px rgba(0, 0, 0, 0.6);
+      0 14px 30px rgba(0, 0, 0, 0.85),
+      0 0 18px rgba(255, 209, 102, 0.28),
+      inset 0 2px 3px rgba(255, 255, 255, 0.14),
+      inset 0 -3px 6px rgba(0, 0, 0, 0.65);
   }
   .mp-head {
     display: flex;
@@ -78,14 +78,14 @@
     padding: 2px 3px 5px;
     cursor: move;
     touch-action: none;
-    border-bottom: 1px solid rgba(0,245,196,0.2);
+    border-bottom: 1px solid rgba(255, 209, 102, 0.22);
   }
   .mp-title {
     font-size: 10px;
     font-weight: 900;
     color: #ffd166;
-    letter-spacing: 0.5px;
-    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+    letter-spacing: 0.6px;
+    text-shadow: 0 1px 6px rgba(255,209,102,0.4);
   }
   .mp-hide {
     background: linear-gradient(145deg, #ff6b85, #d92547);
@@ -107,17 +107,17 @@
     font-size: 8.5px;
     font-weight: 900;
     border-radius: 7px;
-    border: 1px solid #2b4a50;
-    background: linear-gradient(180deg, #16323a, #0c1d22);
-    color: #a8cad0;
+    border: 1px solid #3c3663;
+    background: linear-gradient(180deg, #252047, #15122b);
+    color: #c2bce0;
     cursor: pointer;
-    box-shadow: 0 3px 0 #050d10;
+    box-shadow: 0 3px 0 #090714;
   }
   .mp-chip.on {
-    background: linear-gradient(180deg, #2affd4, #00c49a);
+    background: linear-gradient(180deg, #00f5c4, #00b894);
     color: #000;
-    border-color: #96ffe8;
-    box-shadow: 0 3px 0 #007058;
+    border-color: #88ffea;
+    box-shadow: 0 3px 0 #006652;
   }
   .mp-chip.on-b {
     background: linear-gradient(180deg, #ffe08a, #f5b727);
@@ -127,28 +127,28 @@
   }
   .mp-chip:active { transform: translateY(2px); box-shadow: none; }
 
-  /* नया 3D LED डिजिटल डिस्प्ले बॉक्स */
+  /* नया चलता-फिरता 3D LED डिस्प्ले बॉक्स */
   .mp-res {
     position: relative;
     background:
-      repeating-linear-gradient(0deg, rgba(0,245,196,0.03) 0px, rgba(0,245,196,0.03) 1px, transparent 1px, transparent 3px),
-      linear-gradient(180deg, #02080a 0%, #061418 50%, #02080a 100%);
-    border: 2px solid #00f5c4;
+      radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(180deg, #05040d 0%, #0b091a 50%, #05040d 100%);
+    background-size: 4px 4px, 100% 100%;
+    border: 2px solid #ffd166;
     border-radius: 13px;
     padding: 9px 7px;
     margin-bottom: 7px;
     box-shadow:
-      0 0 14px rgba(0, 245, 196, 0.35),
+      0 0 14px rgba(255, 209, 102, 0.25),
       inset 0 6px 14px rgba(0,0,0,0.95),
-      inset 0 0 12px rgba(0,245,196,0.18),
-      0 2px 0 rgba(255,255,255,0.08);
+      inset 0 0 14px rgba(102, 77, 255, 0.22);
     overflow: hidden;
   }
   .mp-main-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 5px;
+    gap: 6px;
     position: relative;
     z-index: 2;
   }
@@ -157,61 +157,78 @@
     font-size: 21px;
     font-weight: 900;
     color: #fff;
-    background: #020a0d;
-    border: 1.5px solid #00f5c4;
+    background: #070614;
+    border: 1.5px solid #ffd166;
     border-radius: 9px;
     padding: 3px 9px;
     min-width: 38px;
+    flex-shrink: 0;
+    text-shadow: 0 0 6px #ffd166, 0 0 12px #ffd166;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,0.9);
+  }
+
+  /* LED स्क्रॉलिंग विंडो */
+  .led-window {
+    flex: 1;
+    overflow: hidden;
+    background: #030208;
+    border: 1px solid #2e2952;
+    border-radius: 8px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.95);
+  }
+  .led-track {
+    display: inline-block;
+    white-space: nowrap;
+    font-family: 'Courier New', monospace;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    padding-left: 100%;
+    animation: ledScroll 4.5s linear infinite;
+    color: #00f5c4;
     text-shadow:
       0 0 6px #00f5c4,
       0 0 14px #00f5c4,
-      0 2px 0 #004d3d;
-    box-shadow: inset 0 3px 8px rgba(0,0,0,0.9), 0 0 8px rgba(0,245,196,0.3);
+      0 0 22px rgba(0,245,196,0.7);
   }
-  .mp-sig {
-    font-family: 'Courier New', monospace;
-    font-size: 24px;
-    font-weight: 900;
-    color: #00f5c4;
-    line-height: 1;
-    letter-spacing: 1.5px;
-    text-shadow:
-      0 0 8px #00f5c4,
-      0 0 18px rgba(0, 245, 196, 0.85),
-      0 2px 0 #004d3d;
-  }
-  .mp-sig.big-led {
+  .led-track.big-led {
     color: #ffd166;
     text-shadow:
-      0 0 8px #ffd166,
-      0 0 18px rgba(255, 209, 102, 0.9),
-      0 2px 0 #704f00;
+      0 0 6px #ffd166,
+      0 0 14px #ffd166,
+      0 0 22px rgba(255,209,102,0.75);
   }
-  .mp-sig.wait-blink {
-    font-size: 14px;
-    color: #ffd166;
-    text-shadow: 0 0 8px #ffd166, 0 0 16px rgba(255,209,102,0.8);
-    animation: pulseText 1s infinite;
+  .led-track.skip-led {
+    color: #ff4d6d;
+    font-size: 18px;
+    animation: ledScroll 5s linear infinite;
+    text-shadow:
+      0 0 6px #ff4d6d,
+      0 0 14px #ff4d6d;
   }
-  @keyframes pulseText {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
+  @keyframes ledScroll {
+    0%   { transform: translateX(0%); }
+    100% { transform: translateX(-100%); }
   }
+
   .mp-col-badge {
     display: flex;
     align-items: center;
     gap: 4px;
-    font-size: 9px;
+    font-size: 8.5px;
     font-weight: 900;
-    background: #020a0d;
-    border: 1px solid #2e5d66;
+    background: #070614;
+    border: 1px solid #3c3663;
     border-radius: 8px;
     padding: 4px 6px;
-    box-shadow: inset 0 2px 5px rgba(0,0,0,0.8);
+    flex-shrink: 0;
   }
   .mp-dot {
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     display: inline-block;
     box-shadow: 0 0 8px currentColor;
@@ -226,29 +243,26 @@
     color: #ffd166;
     margin-top: 7px;
     font-weight: bold;
-    position: relative;
-    z-index: 2;
-    text-shadow: 0 0 6px rgba(255,209,102,0.45);
   }
   #mpPeriod { letter-spacing: 0.3px; white-space: nowrap; }
   .mp-time {
     color: #00f5c4;
-    background: #020a0d;
+    background: #070614;
     padding: 2px 6px;
     border-radius: 5px;
-    border: 1px solid #00f5c488;
+    border: 1px solid #00f5c466;
     flex-shrink: 0;
     text-shadow: 0 0 6px #00f5c4;
   }
 
-  /* 3D कैलकुलेटर बॉक्स (+ और × हटाए गए) */
+  /* 3D कैलकुलेटर बॉक्स */
   .mp-calc-box {
-    background: linear-gradient(180deg, #061115, #0b1d23);
-    border: 1.5px solid #1e4248;
+    background: linear-gradient(180deg, #0b091a, #14112b);
+    border: 1.5px solid #332d59;
     border-radius: 11px;
     padding: 6px;
     margin-bottom: 7px;
-    box-shadow: inset 0 3px 8px rgba(0,0,0,0.65);
+    box-shadow: inset 0 3px 8px rgba(0,0,0,0.75);
   }
   .mp-calc-row {
     display: flex;
@@ -259,8 +273,8 @@
   .mp-calc-in {
     width: 62px;
     height: 34px;
-    background: #0e2228;
-    border: 1.5px solid #306068;
+    background: #1b1736;
+    border: 1.5px solid #52498a;
     border-radius: 8px;
     color: #fff;
     font-size: 16px;
@@ -270,19 +284,19 @@
     outline: none;
     box-shadow: inset 0 3px 6px rgba(0,0,0,0.7);
   }
-  .mp-calc-in::placeholder { color: #6c8e93; font-size: 10px; }
+  .mp-calc-in::placeholder { color: #8c84bd; font-size: 10px; }
   .mp-ops { display: flex; flex: 1; gap: 4px; }
   .mp-op {
     flex: 1;
     height: 34px;
-    background: linear-gradient(180deg, #1b3b43, #0e2025);
-    border: 1px solid #2e6069;
+    background: linear-gradient(180deg, #2b2554, #171330);
+    border: 1px solid #483f7d;
     border-radius: 7px;
     color: #ffd166;
     font-size: 13px;
     font-weight: 900;
     cursor: pointer;
-    box-shadow: 0 3px 0 #050d10;
+    box-shadow: 0 3px 0 #090714;
   }
   .mp-op.on {
     background: linear-gradient(180deg, #ffe08a, #f5b727);
@@ -295,8 +309,8 @@
     font-size: 10px;
     font-weight: 900;
     color: #00f5c4;
-    background: #040d10;
-    border: 1px solid #1f454c;
+    background: #060512;
+    border: 1px solid #2e2952;
     border-radius: 6px;
     padding: 4px 5px;
     min-height: 22px;
@@ -306,19 +320,19 @@
   .mp-win-btn {
     width: 100%;
     padding: 7px 4px;
-    border: 1px solid #7affdf66;
+    border: 1px solid rgba(255,209,102,0.5);
     border-radius: 9px;
-    background: linear-gradient(180deg, #22c4b1, #137d71);
+    background: linear-gradient(180deg, #7b2cbf, #480ca8);
     color: #fff;
     font-size: 12px;
     font-weight: 900;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.8px;
     cursor: pointer;
-    box-shadow: 0 4px 0 #0a4740, 0 6px 12px rgba(0,0,0,0.45);
+    box-shadow: 0 4px 0 #2b0666, 0 6px 12px rgba(0,0,0,0.5);
   }
   .mp-win-btn:active {
     transform: translateY(3px);
-    box-shadow: 0 1px 0 #0a4740;
+    box-shadow: 0 1px 0 #2b0666;
   }
 </style>
 </head>
@@ -346,10 +360,12 @@
     <div class="mp-res">
       <div class="mp-main-row">
         <div class="mp-num-badge" id="mpNum">-</div>
-        <div class="mp-sig wait-blink" id="mpSig">WAIT...</div>
+        <div class="led-window">
+          <div class="led-track skip-led" id="mpSig">SKIP • SKIP • SKIP</div>
+        </div>
         <div class="mp-col-badge">
-          <span class="mp-dot" id="mpDot" style="background:#ffd166; color:#ffd166;"></span>
-          <span id="mpColTxt" style="color:#ffd166;">ALERT</span>
+          <span class="mp-dot" id="mpDot" style="background:#ff4d6d; color:#ff4d6d;"></span>
+          <span id="mpColTxt" style="color:#ff4d6d;">SKIP</span>
         </div>
       </div>
       <div class="mp-sub">
@@ -424,20 +440,20 @@
     runCalc();
   }
 
-  function updateMainDisplay(sig, num, isWait) {
+  function updateMainDisplay(sig, num, isSkip) {
     const sigEl = document.getElementById('mpSig');
     const numEl = document.getElementById('mpNum');
     const dotEl = document.getElementById('mpDot');
     const colEl = document.getElementById('mpColTxt');
 
-    if (isWait) {
+    if (isSkip) {
       numEl.innerText = "-";
-      sigEl.innerText = "WAIT...";
-      sigEl.className = "mp-sig wait-blink";
-      dotEl.style.background = "#ffd166";
-      dotEl.style.color = "#ffd166";
-      colEl.innerText = "ALERT";
-      colEl.style.color = "#ffd166";
+      sigEl.innerText = "SKIP • SKIP • SKIP";
+      sigEl.className = "led-track skip-led";
+      dotEl.style.background = "#ff4d6d";
+      dotEl.style.color = "#ff4d6d";
+      colEl.innerText = "SKIP";
+      colEl.style.color = "#ff4d6d";
       return;
     }
 
@@ -445,8 +461,8 @@
     const dotColor = col === "RED" ? "#ff4d6d" : (col === "GREEN" ? "#00e676" : "#b388ff");
 
     numEl.innerText = num;
-    sigEl.innerText = sig;
-    sigEl.className = sig === "BIG" ? "mp-sig big-led" : "mp-sig";
+    sigEl.innerText = `${sig}  •  ${sig}  •  ${sig}`;
+    sigEl.className = sig === "BIG" ? "led-track big-led" : "led-track";
     dotEl.style.background = dotColor;
     dotEl.style.color = dotColor;
     colEl.innerText = col;
@@ -460,8 +476,8 @@
 
     if (isNaN(f) || isNaN(b)) {
       lastCalcResult = null;
-      out.innerText = "★ बेट आने वाली है (नंबर डालें)";
-      out.style.color = "#ffd166";
+      out.innerText = "SKIP • SKIP • SKIP";
+      out.style.color = "#ff4d6d";
       updateMainDisplay("", 0, true);
       return;
     }
@@ -563,7 +579,7 @@
   }
 
   const mpEl = document.getElementById('miniPanel');
-  mpEl.style.left = Math.max(10, (window.innerWidth - 274) / 2) + 'px';
+  mpEl.style.left = Math.max(10, (window.innerWidth - 278) / 2) + 'px';
   makeDraggable(mpEl, document.getElementById('mpHead'));
   makeDraggable(document.getElementById('miniLogo'), document.getElementById('miniLogo'), () => toggleMini(true));
 
