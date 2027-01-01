@@ -51,7 +51,7 @@
 
   .mini-panel {
     position: fixed;
-    top: 140px;
+    top: 135px;
     left: 16px;
     width: 304px;
     background: linear-gradient(160deg, #241d4d 0%, #110d2b 52%, #070514 100%);
@@ -253,7 +253,7 @@
     text-shadow: 0 0 6px #00f5c4;
   }
 
-  /* नया 5-रिज़ल्ट पैटर्न बॉक्स */
+  /* 5-रिज़ल्ट पैटर्न बॉक्स */
   .mp-pat-box {
     background: linear-gradient(180deg, #0d0a21, #191438);
     border: 1.5px solid #413870;
@@ -314,7 +314,7 @@
     min-height: 14px;
   }
 
-  /* नीचे वाला आपका नंबर कैलकुलेटर बॉक्स (बिना छेड़छाड़) */
+  /* नंबर कैलकुलेटर बॉक्स */
   .mp-calc-box {
     background: linear-gradient(180deg, #0d0a21, #191438);
     border: 1.5px solid #413870;
@@ -381,22 +381,44 @@
     letter-spacing: 0.3px;
   }
 
+  /* WIN और LOSS (स्वैप) बटन की लाइन */
+  .mp-action-row {
+    display: flex;
+    gap: 8px;
+  }
   .mp-win-btn {
-    width: 100%;
+    flex: 1;
     padding: 9px 6px;
     border: 1.5px solid rgba(255,209,102,0.65);
     border-radius: 11px;
     background: linear-gradient(180deg, #8b33d6, #4c0cb3);
     color: #fff;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 900;
-    letter-spacing: 1px;
+    letter-spacing: 0.8px;
     cursor: pointer;
     box-shadow: 0 4px 0 #2b0666, 0 8px 16px rgba(0,0,0,0.55);
   }
   .mp-win-btn:active {
     transform: translateY(3px);
     box-shadow: 0 1px 0 #2b0666;
+  }
+  .mp-loss-btn {
+    flex: 1;
+    padding: 9px 6px;
+    border: 1.5px solid rgba(255,112,140,0.75);
+    border-radius: 11px;
+    background: linear-gradient(180deg, #ff5e7e, #b8193b);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #6b0d22, 0 8px 16px rgba(0,0,0,0.55);
+  }
+  .mp-loss-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #6b0d22;
   }
 </style>
 </head>
@@ -437,7 +459,7 @@
       </div>
     </div>
 
-    <!-- नया 5-रिज़ल्ट पैटर्न फ़ीचर -->
+    <!-- 5-रिज़ल्ट पैटर्न फ़ीचर -->
     <div class="mp-pat-box">
       <div class="mp-pat-head">
         <span>पिछले 5 रिजल्ट (B/S)</span>
@@ -447,7 +469,7 @@
       <div class="mp-pat-out" id="patOut">5 में से B/S चुनें (मोड: TREND)</div>
     </div>
 
-    <!-- नीचे वाला आपका नंबर कैलकुलेटर -->
+    <!-- नीचे वाला नंबर कैलकुलेटर -->
     <div class="mp-calc-box">
       <div class="mp-calc-row">
         <input type="number" class="mp-calc-in" id="inF" placeholder="आगे" oninput="runCalc()" value="7">
@@ -461,7 +483,11 @@
       <div class="mp-calc-out" id="calcOut">7 - 5÷5 = 6 → BIG</div>
     </div>
 
-    <button type="button" class="mp-win-btn" id="winCounterBtn" onclick="addWin()">WIN 0</button>
+    <!-- WIN और LOSS (नंबर पलटने वाला) बटन -->
+    <div class="mp-action-row">
+      <button type="button" class="mp-win-btn" id="winCounterBtn" onclick="addWin()">WIN 0</button>
+      <button type="button" class="mp-loss-btn" id="lossSwapBtn" onclick="handleLossSwap()">LOSS ⇄</button>
+    </div>
   </div>
 
 <script>
@@ -470,11 +496,24 @@
   let lastCalcResult = null;
   let patValues = ['', '', '', '', ''];
   let patMode = 'FOLLOW'; // 'FOLLOW' (ट्रेंड) या 'REV' (उल्टा)
-  let activeSource = 'CALC'; // 'CALC' या 'PAT'
+  let swapped = false;
 
   function addWin() {
     if (winCount < 100) winCount++;
     document.getElementById('winCounterBtn').innerText = 'WIN ' + winCount;
+  }
+
+  // LOSS दबाने पर आख़िरी नंबर पहले और पहला नंबर आख़िरी में चला जाएगा
+  function handleLossSwap() {
+    const fEl = document.getElementById('inF');
+    const bEl = document.getElementById('inB');
+    const temp = fEl.value;
+    fEl.value = bEl.value;
+    bEl.value = temp;
+    swapped = !swapped;
+    runCalc();
+    document.getElementById('patOut').innerText =
+      `पलट दिया गया: आगे=${fEl.value} , पीछे=${bEl.value}`;
   }
 
   function toggleMini(show) {
@@ -499,7 +538,7 @@
       btn.innerText = 'REV';
       btn.className = 'mp-chip on';
     }
-    evalPat(true);
+    evalPat();
   }
 
   function renderPat() {
@@ -513,7 +552,7 @@
       btn.onclick = () => {
         patValues[i] = v === '' ? 'S' : (v === 'S' ? 'B' : '');
         renderPat();
-        evalPat(true);
+        evalPat();
       };
       row.appendChild(btn);
     });
@@ -521,39 +560,45 @@
 
   function clearPat() {
     patValues = ['', '', '', '', ''];
-    activeSource = 'CALC';
+    swapped = false;
     renderPat();
     document.getElementById('patOut').innerText = `5 में से B/S चुनें (मोड: ${patMode === 'FOLLOW' ? 'TREND' : 'REV'})`;
     tick();
   }
 
-  function evalPat(makeActive) {
+  // 5 B/S चुनते ही आगे और पीछे के दोनों नंबर अपने आप नीचे बॉक्स में भर जाएँगे
+  function evalPat() {
     const out = document.getElementById('patOut');
     const filled = patValues.filter(Boolean).length;
     if (filled < 5) {
       out.innerText = `${filled}/5 चुने गए (मोड: ${patMode === 'FOLLOW' ? 'TREND' : 'REV'})`;
-      return null;
+      return;
     }
     const bCount = patValues.filter(x => x === 'B').length;
     const sCount = 5 - bCount;
-    let side = '';
-    if (patMode === 'FOLLOW') {
-      side = sCount > bCount ? 'SMALL' : 'BIG';
-    } else {
-      side = bCount > sCount ? 'SMALL' : 'BIG';
-    }
-    let score = 0;
+
+    // पहले (आगे) और आख़िरी (पीछे) नंबर को 5 B/S पैटर्न से निकालें
+    let firstNum = 0;
+    let lastNum = 0;
     patValues.forEach((v, idx) => {
-      if (v === 'B') score += (idx + 1);
+      if (v === 'B') firstNum += (idx + 1);
+      if (v === 'S') lastNum += (idx + 1);
     });
-    const num = side === 'SMALL' ? (score % 5) : (5 + (score % 5));
-    out.innerText = `${patMode === 'FOLLOW' ? 'TREND' : 'REV'}: S=${sCount} B=${bCount} → ${side} (${num})`;
-    if (makeActive) {
-      activeSource = 'PAT';
-      lastCalcResult = { sig: side, num };
-      tick();
-    }
-    return { sig: side, num };
+
+    // बॉक्स में 1 से 9 के बीच साफ़ नंबर रखें
+    firstNum = (firstNum % 9) + 1;
+    lastNum = (lastNum % 9) + 1;
+
+    // अगर REV मोड है तो नंबर अपने आप पलट जाएँगे
+    let fVal = patMode === 'FOLLOW' ? firstNum : lastNum;
+    let bVal = patMode === 'FOLLOW' ? lastNum : firstNum;
+
+    document.getElementById('inF').value = fVal;
+    document.getElementById('inB').value = bVal;
+    swapped = false;
+
+    out.innerText = `${patMode === 'FOLLOW' ? 'TREND' : 'REV'}: B=${bCount} S=${sCount} → बॉक्स: ${fVal} व ${bVal}`;
+    runCalc();
   }
 
   function setOp(op) {
@@ -594,7 +639,6 @@
   }
 
   function runCalc() {
-    activeSource = 'CALC';
     const f = parseFloat(document.getElementById('inF').value);
     const b = parseFloat(document.getElementById('inB').value);
     const out = document.getElementById('calcOut');
