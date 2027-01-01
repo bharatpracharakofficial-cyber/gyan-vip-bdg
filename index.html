@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gyan VIP BDG</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #0b0e17;
+    font-family: Arial, sans-serif;
+    color: #fff;
+    overflow: hidden;
+  }
+
+  .bg-frame {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    z-index: 1;
+    background: #0b0e17;
+  }
+
+  .mini-logo {
+    position: fixed;
+    top: 180px;
+    right: 12px;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #4f3a0b, #1a1203);
+    border: 2.5px solid #ffd166;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.8), 0 0 12px rgba(255,209,102,0.45), inset 0 2px 4px rgba(255,209,102,0.5);
+    z-index: 99998;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: move;
+    touch-action: none;
+    user-select: none;
+  }
+  .mini-logo span { font-size: 8px; font-weight: 900; color: #ffd166; line-height: 1.08; text-align: center; }
+
+  .mini-panel {
+    position: fixed;
+    top: 115px;
+    left: 16px;
+    width: 304px;
+    background: linear-gradient(160deg, #241d4d 0%, #110d2b 52%, #070514 100%);
+    border: 2.5px solid #ffd166;
+    border-radius: 22px;
+    padding: 11px 12px 12px;
+    z-index: 99999;
+    display: block;
+    text-align: center;
+    user-select: none;
+    box-shadow:
+      0 18px 38px rgba(0, 0, 0, 0.9),
+      0 0 24px rgba(255, 209, 102, 0.32),
+      0 0 40px rgba(102, 77, 255, 0.22),
+      inset 0 2px 4px rgba(255, 255, 255, 0.2),
+      inset 0 -4px 8px rgba(0, 0, 0, 0.7);
+  }
+  .mp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding: 2px 4px 6px;
+    cursor: move;
+    touch-action: none;
+    border-bottom: 1.5px solid rgba(255, 209, 102, 0.28);
+  }
+  .mp-title {
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #ffd166;
+    letter-spacing: 0.9px;
+    text-shadow: 0 0 8px rgba(255,209,102,0.55);
+  }
+  .mp-hide {
+    background: linear-gradient(145deg, #ff708c, #d61f45);
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 3px 9px;
+    font-size: 10px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #820e26;
+  }
+  .mp-hide:active { transform: translateY(2px); box-shadow: 0 1px 0 #820e26; }
+
+  .mp-controls { display: flex; gap: 6px; margin-bottom: 8px; }
+  .mp-chip {
+    flex: 1;
+    padding: 6px 2px;
+    font-size: 10px;
+    font-weight: 900;
+    border-radius: 9px;
+    border: 1.5px solid #443c73;
+    background: linear-gradient(180deg, #2d2659, #171333);
+    color: #cdc7eb;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #080614;
+    letter-spacing: 0.3px;
+  }
+  .mp-chip.on {
+    background: linear-gradient(180deg, #00f5c4, #00b894);
+    color: #000;
+    border-color: #99ffee;
+    box-shadow: 0 3px 0 #006652, 0 0 10px rgba(0,245,196,0.35);
+  }
+  .mp-chip.mode-follow {
+    background: linear-gradient(180deg, #ffe294, #f5b727);
+    color: #000;
+    border-color: #fff3cc;
+    box-shadow: 0 3px 0 #8f6500;
+  }
+  .mp-chip.mode-rev {
+    background: linear-gradient(180deg, #ff5e7e, #d61f45);
+    color: #fff;
+    border-color: #ffb3c1;
+    box-shadow: 0 3px 0 #7a0d24;
+  }
+  .mp-chip:active { transform: translateY(2px); box-shadow: none; }
+
+  .mp-res {
+    position: relative;
+    background:
+      radial-gradient(circle, rgba(255,255,255,0.035) 1px, transparent 1px),
+      linear-gradient(180deg, #04030b 0%, #0d0a21 50%, #04030b 100%);
+    background-size: 4px 4px, 100% 100%;
+    border: 2px solid #ffd166;
+    border-radius: 15px;
+    padding: 9px 8px;
+    margin-bottom: 8px;
+    box-shadow:
+      0 0 16px rgba(255, 209, 102, 0.28),
+      inset 0 6px 16px rgba(0,0,0,0.96),
+      inset 0 0 16px rgba(102, 77, 255, 0.28);
+    overflow: hidden;
+  }
+  .mp-main-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: relative;
+    z-index: 2;
+  }
+  .mp-num-badge {
+    font-family: 'Courier New', monospace;
+    font-size: 24px;
+    font-weight: 900;
+    color: #fff;
+    background: #070614;
+    border: 2px solid #ffd166;
+    border-radius: 10px;
+    padding: 3px 11px;
+    min-width: 44px;
+    flex-shrink: 0;
+    text-shadow: 0 0 7px #ffd166, 0 0 14px #ffd166;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,0.9);
+  }
+
+  .led-window {
+    flex: 1;
+    overflow: hidden;
+    background: #030208;
+    border: 1.5px solid #352e61;
+    border-radius: 9px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.95);
+  }
+  .led-track {
+    display: inline-block;
+    white-space: nowrap;
+    font-family: 'Courier New', monospace;
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    padding-left: 100%;
+    animation: ledScroll 4.5s linear infinite;
+    color: #00f5c4;
+    text-shadow:
+      0 0 7px #00f5c4,
+      0 0 15px #00f5c4,
+      0 0 24px rgba(0,245,196,0.75);
+  }
+  .led-track.big-led {
+    color: #ffd166;
+    text-shadow:
+      0 0 7px #ffd166,
+      0 0 15px #ffd166,
+      0 0 24px rgba(255,209,102,0.8);
+  }
+  .led-track.skip-led {
+    color: #ff4d6d;
+    font-size: 18px;
+    animation: ledScroll 5s linear infinite;
+    text-shadow:
+      0 0 7px #ff4d6d,
+      0 0 15px #ff4d6d;
+  }
+  @keyframes ledScroll {
+    0%   { transform: translateX(0%); }
+    100% { transform: translateX(-100%); }
+  }
+
+  .mp-sub {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    color: #ffd166;
+    margin-top: 7px;
+    font-weight: bold;
+  }
+  #mpPeriod { letter-spacing: 0.4px; white-space: nowrap; }
+  .mp-time {
+    color: #00f5c4;
+    background: #070614;
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid #00f5c477;
+    flex-shrink: 0;
+    text-shadow: 0 0 6px #00f5c4;
+  }
+
+  .mp-pat-box {
+    background: linear-gradient(180deg, #0d0a21, #191438);
+    border: 1.5px solid #413870;
+    border-radius: 13px;
+    padding: 7px 7px;
+    margin-bottom: 8px;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,0.8);
+  }
+  .mp-pat-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 9.5px;
+    font-weight: 900;
+    color: #ffd166;
+    margin-bottom: 5px;
+  }
+  .mp-pat-clr {
+    background: #2e2854;
+    color: #fff;
+    border: 1px solid #524694;
+    border-radius: 5px;
+    padding: 2px 6px;
+    font-size: 8.5px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .mp-pat-row {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 5px;
+  }
+  .mp-pat-btn {
+    flex: 1;
+    height: 29px;
+    border-radius: 7px;
+    border: 1.5px solid #483f7d;
+    background: #1a1636;
+    color: #a9a2d6;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .mp-pat-btn.b {
+    background: linear-gradient(180deg, #ffe294, #e89b22);
+    color: #000;
+    border-color: #fff3cc;
+  }
+  .mp-pat-btn.s {
+    background: linear-gradient(180deg, #00f5c4, #00a896);
+    color: #000;
+    border-color: #b3fff0;
+  }
+
+  .mp-num-row {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 5px;
+  }
+  .mp-num-in {
+    flex: 1;
+    width: 100%;
+    height: 31px;
+    border-radius: 7px;
+    border: 1.5px solid #5a5096;
+    background: #0d0a1f;
+    color: #ffd166;
+    font-size: 14px;
+    font-weight: 900;
+    text-align: center;
+    outline: none;
+    padding: 0;
+  }
+  .mp-num-in:focus {
+    border-color: #00f5c4;
+    background: #181336;
+    box-shadow: 0 0 8px rgba(0,245,196,0.55);
+  }
+  .mp-num-in::placeholder {
+    color: #7067a3;
+    font-size: 10px;
+  }
+  .mp-pat-out {
+    font-size: 9.5px;
+    font-weight: 900;
+    color: #cdc7eb;
+    min-height: 14px;
+  }
+
+  .mp-calc-box {
+    background: linear-gradient(180deg, #0d0a21, #191438);
+    border: 1.5px solid #413870;
+    border-radius: 14px;
+    padding: 9px 8px;
+    margin-bottom: 9px;
+    box-shadow: inset 0 4px 10px rgba(0,0,0,0.8);
+  }
+  .mp-calc-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+  }
+  .mp-calc-in {
+    width: 82px;
+    height: 46px;
+    background: #1f1942;
+    border: 2px solid #ffd16699;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 900;
+    text-align: center;
+    padding: 4px;
+    outline: none;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,0.8), 0 0 8px rgba(255,209,102,0.12);
+  }
+  .mp-calc-in:focus {
+    border-color: #00f5c4;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,0.8), 0 0 10px rgba(0,245,196,0.45);
+  }
+  .mp-calc-in::placeholder { color: #9c92d4; font-size: 12px; }
+  .mp-ops { display: flex; flex: 1; gap: 4px; }
+  .mp-op {
+    flex: 1;
+    height: 46px;
+    background: linear-gradient(180deg, #322a66, #191436);
+    border: 1.5px solid #524694;
+    border-radius: 9px;
+    color: #ffd166;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #090714;
+  }
+  .mp-op.on {
+    background: linear-gradient(180deg, #ffe294, #f5b727);
+    color: #000;
+    border-color: #fff3cc;
+    box-shadow: 0 3px 0 #8f6500, 0 0 10px rgba(255,209,102,0.35);
+  }
+  .mp-op:active { transform: translateY(2px); box-shadow: none; }
+  .mp-calc-out {
+    font-size: 11px;
+    font-weight: 900;
+    color: #00f5c4;
+    background: #060412;
+    border: 1.5px solid #352e61;
+    border-radius: 8px;
+    padding: 5px 6px;
+    min-height: 26px;
+    letter-spacing: 0.3px;
+  }
+
+  .mp-action-row {
+    display: flex;
+    gap: 8px;
+  }
+  .mp-win-btn {
+    flex: 1;
+    padding: 9px 6px;
+    border: 1.5px solid rgba(255,209,102,0.65);
+    border-radius: 11px;
+    background: linear-gradient(180deg, #8b33d6, #4c0cb3);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #2b0666, 0 8px 16px rgba(0,0,0,0.55);
+  }
+  .mp-win-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #2b0666;
+  }
+  .mp-loss-btn {
+    flex: 1;
+    padding: 9px 6px;
+    border: 1.5px solid rgba(255,112,140,0.75);
+    border-radius: 11px;
+    background: linear-gradient(180deg, #ff5e7e, #b8193b);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #6b0d22, 0 8px 16px rgba(0,0,0,0.55);
+  }
+  .mp-loss-btn.rev-on {
+    background: linear-gradient(180deg, #ff9900, #cc5200);
+    border-color: #ffe0b3;
+    box-shadow: 0 4px 0 #662900, 0 0 12px rgba(255,153,0,0.45);
+  }
+  .mp-loss-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #6b0d22;
+  }
+</style>
+</head>
+<body>
+
+  <iframe class="bg-frame" id="bdgFrame" src="https://bdg521.com/#/login" loading="eager" title="BDG Game"></iframe>
+
+  <div class="mini-logo" id="miniLogo">
+    <span>♛<br>GYAN<br>VIP</span>
+  </div>
+
+  <div class="mini-panel" id="miniPanel">
+    <div class="mp-head" id="mpHead">
+      <div class="mp-title">✦ GYAN VIP BDG 3D</div>
+      <button type="button" class="mp-hide" onclick="toggleMini(false)">X</button>
+    </div>
+
+    <div class="mp-controls">
+      <button type="button" class="mp-chip" id="c30" onclick="setMode(30)">30s</button>
+      <button type="button" class="mp-chip on" id="c60" onclick="setMode(60)">1m</button>
+      <button type="button" class="mp-chip mode-follow" id="patModeBtn" onclick="togglePatMode()">TREND</button>
+    </div>
+
+    <div class="mp-res">
+      <div class="mp-main-row">
+        <div class="mp-num-badge" id="mpNum">-</div>
+        <div class="led-window">
+          <div class="led-track skip-led" id="mpSig">SKIP • SKIP • SKIP</div>
+        </div>
+      </div>
+      <div class="mp-sub">
+        <span id="mpPeriod">20270101100010000</span>
+        <span class="mp-time" id="mpTime">00s</span>
+      </div>
+    </div>
+
+    <div class="mp-pat-box">
+      <div class="mp-pat-head">
+        <span>पिछले 5 रिजल्ट (B/S व नंबर)</span>
+        <button type="button" class="mp-pat-clr" onclick="clearPat()">साफ़ करें</button>
+      </div>
+      <div class="mp-pat-row" id="patRow"></div>
+      <div class="mp-num-row" id="numRow"></div>
+      <div class="mp-pat-out" id="patOut">0-9 नंबर डालें (अगला बॉक्स अपने आप खुलेगा)</div>
+    </div>
+
+    <div class="mp-calc-box">
+      <div class="mp-calc-row">
+        <input type="number" class="mp-calc-in" id="inF" placeholder="आगे" oninput="runCalc()" value="">
+        <div class="mp-ops">
+          <button type="button" class="mp-op on" id="opMD" onclick="setOp('MD')" title="f - b ÷ 5">-</button>
+          <button type="button" class="mp-op" id="opDiv" onclick="setOp('DIV')" title="f ÷ b">÷</button>
+          <button type="button" class="mp-op" id="opPct" onclick="setOp('PCT')" title="f - b%">%</button>
+        </div>
+        <input type="number" class="mp-calc-in" id="inB" placeholder="पीछे" oninput="runCalc()" value="">
+      </div>
+      <div class="mp-calc-out" id="calcOut">SKIP • SKIP • SKIP</div>
+    </div>
+
+    <div class="mp-action-row">
+      <button type="button" class="mp-win-btn" id="winCounterBtn" onclick="addWin()">WIN 0</button>
+      <button type="button" class="mp-loss-btn" id="lossSwapBtn" onclick="handleLossSwap()">LOSS ⇄</button>
+    </div>
+  </div>
+
+<script>
+  let modeSec = 60, calcOp = "MD";
+  let winCount = 0;
+  let lastCalcResult = null;
+  let patValues = ['', '', '', '', ''];
+  let numValues = ['', '', '', '', ''];
+  let patMode = 'FOLLOW'; // 'FOLLOW' (सीधा) या 'REV' (उल्टा)
+  let lastPeriodId = '';
+
+  function addWin() {
+    if (winCount < 100) winCount++;
+    document.getElementById('winCounterBtn').innerText = 'WIN ' + winCount;
+  }
+
+  function updateModeUI() {
+    const modeBtn = document.getElementById('patModeBtn');
+    const lossBtn = document.getElementById('lossSwapBtn');
+    if (patMode === 'FOLLOW') {
+      modeBtn.innerText = 'TREND';
+      modeBtn.className = 'mp-chip mode-follow';
+      lossBtn.innerText = 'LOSS ⇄';
+      lossBtn.className = 'mp-loss-btn';
+    } else {
+      modeBtn.innerText = 'REV (उल्टा)';
+      modeBtn.className = 'mp-chip mode-rev';
+      lossBtn.innerText = 'LOSS (उल्टा ON)';
+      lossBtn.className = 'mp-loss-btn rev-on';
+    }
+  }
+
+  // LOSS दबाने पर: सीधा -> उल्टा, और दोबारा दबाने पर उल्टा -> सीधा
+  function handleLossSwap() {
+    patMode = patMode === 'FOLLOW' ? 'REV' : 'FOLLOW';
+    updateModeUI();
+
+    const fEl = document.getElementById('inF');
+    const bEl = document.getElementById('inB');
+    if (fEl.value !== '' && bEl.value !== '') {
+      const temp = fEl.value;
+      fEl.value = bEl.value;
+      bEl.value = temp;
+      runCalc();
+    }
+    const modeText = patMode === 'FOLLOW' ? 'सीधा (TREND) चालू' : 'उल्टा (REV) चालू';
+    document.getElementById('patOut').innerText = `मोड बदला: ${modeText}`;
+  }
+
+  function toggleMini(show) {
+    document.getElementById('miniPanel').style.display = show ? 'block' : 'none';
+    document.getElementById('miniLogo').style.display = show ? 'none' : 'flex';
+  }
+
+  function setMode(s) {
+    modeSec = s;
+    document.getElementById('c30').className = 'mp-chip' + (s === 30 ? ' on' : '');
+    document.getElementById('c60').className = 'mp-chip' + (s === 60 ? ' on' : '');
+    lastPeriodId = '';
+    tick();
+  }
+
+  function togglePatMode() {
+    patMode = patMode === 'FOLLOW' ? 'REV' : 'FOLLOW';
+    updateModeUI();
+    evalPat();
+  }
+
+  function renderPat() {
+    const row = document.getElementById('patRow');
+    row.innerHTML = '';
+    patValues.forEach((v, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mp-pat-btn' + (v === 'B' ? ' b' : v === 'S' ? ' s' : '');
+      btn.innerText = v || (i + 1);
+      btn.onclick = () => {
+        patValues[i] = v === '' ? 'S' : (v === 'S' ? 'B' : '');
+        renderPat();
+        evalPat();
+      };
+      row.appendChild(btn);
+    });
+  }
+
+  function renderNumRow() {
+    const row = document.getElementById('numRow');
+    row.innerHTML = '';
+    numValues.forEach((v, i) => {
+      const inp = document.createElement('input');
+      inp.type = 'tel';
+      inp.inputMode = 'numeric';
+      inp.maxLength = 1;
+      inp.id = 'numIn_' + i;
+      inp.className = 'mp-num-in';
+      inp.placeholder = '0-9';
+      inp.value = v;
+
+      inp.oninput = (e) => {
+        let val = e.target.value.replace(/[^0-9]/g, '');
+        if (val.length > 1) val = val.slice(-1);
+        e.target.value = val;
+        numValues[i] = val;
+
+        if (val !== '') {
+          patValues[i] = parseInt(val) >= 5 ? 'B' : 'S';
+          renderPat();
+          evalPat();
+          if (i < 4) {
+            const nextEl = document.getElementById('numIn_' + (i + 1));
+            if (nextEl) nextEl.focus();
+          }
+        } else {
+          patValues[i] = '';
+          renderPat();
+          evalPat();
+        }
+      };
+
+      inp.onkeydown = (e) => {
+        if (e.key === 'Backspace' && inp.value === '' && i > 0) {
+          const prevEl = document.getElementById('numIn_' + (i - 1));
+          if (prevEl) prevEl.focus();
+        }
+      };
+
+      row.appendChild(inp);
+    });
+  }
+
+  function clearPat(isAutoReset) {
+    patValues = ['', '', '', '', ''];
+    numValues = ['', '', '', '', ''];
+    document.getElementById('inF').value = '';
+    document.getElementById('inB').value = '';
+    lastCalcResult = null;
+    renderPat();
+    renderNumRow();
+    const out = document.getElementById('calcOut');
+    out.innerText = "SKIP • SKIP • SKIP";
+    out.style.color = "#ff4d6d";
+    updateMainDisplay("", 0, true);
+    document.getElementById('patOut').innerText = isAutoReset
+      ? `नया राउंड: बॉक्स खाली (${patMode === 'FOLLOW' ? 'TREND' : 'REV'})`
+      : `0-9 नंबर डालें (${patMode === 'FOLLOW' ? 'TREND' : 'REV'})`;
+  }
+
+  function evalPat() {
+    const out = document.getElementById('patOut');
+    const filledPat = patValues.filter(Boolean).length;
+    const filledNum = numValues.filter(x => x !== '').length;
+
+    if (filledNum === 5) {
+      let fVal = parseInt(numValues[0]);
+      let bVal = parseInt(numValues[4]);
+      if (patMode === 'REV') {
+        const tmp = fVal;
+        fVal = bVal;
+        bVal = tmp;
+      }
+      document.getElementById('inF').value = fVal;
+      document.getElementById('inB').value = bVal;
+      out.innerText = `${patMode === 'FOLLOW' ? 'TREND' : 'REV (उल्टा)'}: आगे=${fVal} , पीछे=${bVal}`;
+      runCalc();
+      return;
+    }
+
+    if (filledPat < 5) {
+      out.innerText = `${filledPat}/5 चुने गए (${patMode === 'FOLLOW' ? 'TREND' : 'REV (उल्टा)'})`;
+      return;
+    }
+
+    const bCount = patValues.filter(x => x === 'B').length;
+    const sCount = 5 - bCount;
+
+    let firstNum = 0;
+    let lastNum = 0;
+    patValues.forEach((v, idx) => {
+      if (v === 'B') firstNum += (idx + 1);
+      if (v === 'S') lastNum += (idx + 1);
+    });
+
+    firstNum = (firstNum % 9) + 1;
+    lastNum = (lastNum % 9) + 1;
+
+    let fVal = patMode === 'FOLLOW' ? firstNum : lastNum;
+    let bVal = patMode === 'FOLLOW' ? lastNum : firstNum;
+
+    document.getElementById('inF').value = fVal;
+    document.getElementById('inB').value = bVal;
+
+    out.innerText = `${patMode === 'FOLLOW' ? 'TREND' : 'REV (उल्टा)'}: B=${bCount} S=${sCount} → ${fVal} व ${bVal}`;
+    runCalc();
+  }
+
+  function setOp(op) {
+    calcOp = op;
+    document.getElementById('opMD').className = 'mp-op' + (op === 'MD' ? ' on' : '');
+    document.getElementById('opDiv').className = 'mp-op' + (op === 'DIV' ? ' on' : '');
+    document.getElementById('opPct').className = 'mp-op' + (op === 'PCT' ? ' on' : '');
+    runCalc();
+  }
+
+  function updateMainDisplay(sig, num, isSkip) {
+    const sigEl = document.getElementById('mpSig');
+    const numEl = document.getElementById('mpNum');
+
+    if (isSkip) {
+      numEl.innerText = "-";
+      sigEl.innerText = "SKIP • SKIP • SKIP";
+      sigEl.className = "led-track skip-led";
+      return;
+    }
+
+    numEl.innerText = num;
+    sigEl.innerText = `${sig}  •  ${sig}  •  ${sig}`;
+    sigEl.className = sig === "BIG" ? "led-track big-led" : "led-track";
+  }
+
+  function runCalc() {
+    const f = parseFloat(document.getElementById('inF').value);
+    const b = parseFloat(document.getElementById('inB').value);
+    const out = document.getElementById('calcOut');
+
+    if (isNaN(f) || isNaN(b)) {
+      lastCalcResult = null;
+      out.innerText = "SKIP • SKIP • SKIP";
+      out.style.color = "#ff4d6d";
+      updateMainDisplay("", 0, true);
+      return;
+    }
+
+    let val = 0, txt = "";
+    if (calcOp === 'MD') {
+      val = +(f - (b / 5)).toFixed(2);
+      txt = `${f} - ${b}÷5 = ${val}`;
+    } else if (calcOp === 'DIV') {
+      if (b === 0) {
+        lastCalcResult = null;
+        out.innerText = "0 से भाग नहीं होता";
+        out.style.color = "#ff4d6d";
+        updateMainDisplay("", 0, true);
+        return;
+      }
+      val = +(f / b).toFixed(2);
+      txt = `${f} ÷ ${b} = ${val}`;
+    } else if (calcOp === 'PCT') {
+      val = +(f - (f * b / 100)).toFixed(2);
+      txt = `${f} - ${b}% = ${val}`;
+    }
+
+    const num = Math.abs(Math.floor(val)) % 10;
+    const sig = num >= 5 ? "BIG" : "SMALL";
+    lastCalcResult = { sig, num };
+
+    out.innerText = `${txt} → ${sig}`;
+    out.style.color = sig === "BIG" ? "#ffd166" : "#00f5c4";
+    updateMainDisplay(sig, num, false);
+  }
+
+  function tick() {
+    const now = new Date();
+    const y = now.getUTCFullYear();
+    const mo = String(now.getUTCMonth() + 1).padStart(2, '0');
+    const da = String(now.getUTCDate()).padStart(2, '0');
+    const um = now.getUTCHours() * 60 + now.getUTCMinutes();
+    const us = now.getUTCSeconds();
+
+    let n, rem, prefix;
+    if (modeSec === 60) {
+      n = um + 1;
+      rem = 60 - us;
+      prefix = '10001';
+    } else {
+      n = Math.floor((um * 60 + us) / 30) + 1;
+      rem = 30 - (us % 30);
+      prefix = '10005';
+    }
+
+    document.getElementById('mpTime').innerText = String(rem).padStart(2, '0') + 's';
+    const fullP = `${y}${mo}${da}${prefix}${String(n).padStart(4, '0')}`;
+    document.getElementById('mpPeriod').innerText = fullP;
+
+    // नया पीरियड शुरू होते ही सारे बॉक्स ऑटोमेटिक खाली (Reset) हो जाएँगे
+    if (lastPeriodId && lastPeriodId !== fullP) {
+      clearPat(true);
+    }
+    lastPeriodId = fullP;
+  }
+
+  function makeDraggable(el, handle, onTap) {
+    let dragging = false, moved = false, sx = 0, sy = 0, sl = 0, st = 0;
+    function start(e) {
+      if (e.target.closest('button') || e.target.closest('input')) return;
+      const pt = e.touches ? e.touches[0] : e;
+      dragging = true; moved = false;
+      sx = pt.clientX; sy = pt.clientY;
+      const r = el.getBoundingClientRect();
+      sl = r.left; st = r.top;
+    }
+    function move(e) {
+      if (!dragging) return;
+      const pt = e.touches ? e.touches[0] : e;
+      const dx = pt.clientX - sx, dy = pt.clientY - sy;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+      el.style.left = Math.max(0, Math.min(sl + dx, window.innerWidth - el.offsetWidth)) + 'px';
+      el.style.top = Math.max(0, Math.min(st + dy, window.innerHeight - el.offsetHeight)) + 'px';
+      el.style.right = 'auto';
+      if (e.cancelable) e.preventDefault();
+    }
+    function end() {
+      if (!dragging) return;
+      dragging = false;
+      if (!moved && typeof onTap === 'function') onTap();
+    }
+    handle.addEventListener('touchstart', start, { passive: true });
+    window.addEventListener('touchmove', move, { passive: false });
+    window.addEventListener('touchend', end);
+    handle.addEventListener('mousedown', start);
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', end);
+  }
+
+  const mpEl = document.getElementById('miniPanel');
+  mpEl.style.left = Math.max(10, (window.innerWidth - 304) / 2) + 'px';
+  makeDraggable(mpEl, document.getElementById('mpHead'));
+  makeDraggable(document.getElementById('miniLogo'), document.getElementById('miniLogo'), () => toggleMini(true));
+
+  updateModeUI();
+  renderPat();
+  renderNumRow();
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
