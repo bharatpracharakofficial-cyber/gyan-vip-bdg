@@ -125,6 +125,12 @@
     border-color: #fff3cc;
     box-shadow: 0 3px 0 #8f6500;
   }
+  .mp-chip.mode-rev {
+    background: linear-gradient(180deg, #ff5e7e, #d61f45);
+    color: #fff;
+    border-color: #ffb3c1;
+    box-shadow: 0 3px 0 #7a0d24;
+  }
   .mp-chip:active { transform: translateY(2px); box-shadow: none; }
 
   .mp-res {
@@ -253,7 +259,6 @@
     text-shadow: 0 0 6px #00f5c4;
   }
 
-  /* 5-रिज़ल्ट पैटर्न + नंबर बॉक्स */
   .mp-pat-box {
     background: linear-gradient(180deg, #0d0a21, #191438);
     border: 1.5px solid #413870;
@@ -308,7 +313,6 @@
     border-color: #b3fff0;
   }
 
-  /* 5 नंबर डालने वाले नए बॉक्स (0-9) */
   .mp-num-row {
     display: flex;
     gap: 5px;
@@ -317,12 +321,12 @@
   .mp-num-in {
     flex: 1;
     width: 100%;
-    height: 29px;
+    height: 31px;
     border-radius: 7px;
     border: 1.5px solid #5a5096;
     background: #0d0a1f;
     color: #ffd166;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 900;
     text-align: center;
     outline: none;
@@ -331,7 +335,7 @@
   .mp-num-in:focus {
     border-color: #00f5c4;
     background: #181336;
-    box-shadow: 0 0 6px rgba(0,245,196,0.45);
+    box-shadow: 0 0 8px rgba(0,245,196,0.55);
   }
   .mp-num-in::placeholder {
     color: #7067a3;
@@ -344,7 +348,6 @@
     min-height: 14px;
   }
 
-  /* नंबर कैलकुलेटर बॉक्स */
   .mp-calc-box {
     background: linear-gradient(180deg, #0d0a21, #191438);
     border: 1.5px solid #413870;
@@ -411,7 +414,6 @@
     letter-spacing: 0.3px;
   }
 
-  /* WIN और LOSS (स्वैप) बटन की लाइन */
   .mp-action-row {
     display: flex;
     gap: 8px;
@@ -440,11 +442,16 @@
     border-radius: 11px;
     background: linear-gradient(180deg, #ff5e7e, #b8193b);
     color: #fff;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 900;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.5px;
     cursor: pointer;
     box-shadow: 0 4px 0 #6b0d22, 0 8px 16px rgba(0,0,0,0.55);
+  }
+  .mp-loss-btn.rev-on {
+    background: linear-gradient(180deg, #ff9900, #cc5200);
+    border-color: #ffe0b3;
+    box-shadow: 0 4px 0 #662900, 0 0 12px rgba(255,153,0,0.45);
   }
   .mp-loss-btn:active {
     transform: translateY(3px);
@@ -484,12 +491,11 @@
         </div>
       </div>
       <div class="mp-sub">
-        <span id="mpPeriod">20261229100010000</span>
+        <span id="mpPeriod">20270101100010000</span>
         <span class="mp-time" id="mpTime">00s</span>
       </div>
     </div>
 
-    <!-- 5-रिज़ल्ट पैटर्न + नंबर फ़ीचर -->
     <div class="mp-pat-box">
       <div class="mp-pat-head">
         <span>पिछले 5 रिजल्ट (B/S व नंबर)</span>
@@ -497,24 +503,22 @@
       </div>
       <div class="mp-pat-row" id="patRow"></div>
       <div class="mp-num-row" id="numRow"></div>
-      <div class="mp-pat-out" id="patOut">B/S चुनें या 0-9 नंबर डालें</div>
+      <div class="mp-pat-out" id="patOut">0-9 नंबर डालें (अगला बॉक्स अपने आप खुलेगा)</div>
     </div>
 
-    <!-- नीचे वाला नंबर कैलकुलेटर -->
     <div class="mp-calc-box">
       <div class="mp-calc-row">
-        <input type="number" class="mp-calc-in" id="inF" placeholder="आगे" oninput="runCalc()" value="7">
+        <input type="number" class="mp-calc-in" id="inF" placeholder="आगे" oninput="runCalc()" value="">
         <div class="mp-ops">
           <button type="button" class="mp-op on" id="opMD" onclick="setOp('MD')" title="f - b ÷ 5">-</button>
           <button type="button" class="mp-op" id="opDiv" onclick="setOp('DIV')" title="f ÷ b">÷</button>
           <button type="button" class="mp-op" id="opPct" onclick="setOp('PCT')" title="f - b%">%</button>
         </div>
-        <input type="number" class="mp-calc-in" id="inB" placeholder="पीछे" oninput="runCalc()" value="5">
+        <input type="number" class="mp-calc-in" id="inB" placeholder="पीछे" oninput="runCalc()" value="">
       </div>
-      <div class="mp-calc-out" id="calcOut">7 - 5÷5 = 6 → BIG</div>
+      <div class="mp-calc-out" id="calcOut">SKIP • SKIP • SKIP</div>
     </div>
 
-    <!-- WIN और LOSS (नंबर पलटने वाला) बटन -->
     <div class="mp-action-row">
       <button type="button" class="mp-win-btn" id="winCounterBtn" onclick="addWin()">WIN 0</button>
       <button type="button" class="mp-loss-btn" id="lossSwapBtn" onclick="handleLossSwap()">LOSS ⇄</button>
@@ -527,25 +531,45 @@
   let lastCalcResult = null;
   let patValues = ['', '', '', '', ''];
   let numValues = ['', '', '', '', ''];
-  let patMode = 'FOLLOW'; // 'FOLLOW' (ट्रेंड) या 'REV' (उल्टा)
-  let swapped = false;
+  let patMode = 'FOLLOW'; // 'FOLLOW' (सीधा) या 'REV' (उल्टा)
+  let lastPeriodId = '';
 
   function addWin() {
     if (winCount < 100) winCount++;
     document.getElementById('winCounterBtn').innerText = 'WIN ' + winCount;
   }
 
-  // LOSS दबाने पर आख़िरी नंबर पहले और पहला नंबर आख़िरी में चला जाएगा
+  function updateModeUI() {
+    const modeBtn = document.getElementById('patModeBtn');
+    const lossBtn = document.getElementById('lossSwapBtn');
+    if (patMode === 'FOLLOW') {
+      modeBtn.innerText = 'TREND';
+      modeBtn.className = 'mp-chip mode-follow';
+      lossBtn.innerText = 'LOSS ⇄';
+      lossBtn.className = 'mp-loss-btn';
+    } else {
+      modeBtn.innerText = 'REV (उल्टा)';
+      modeBtn.className = 'mp-chip mode-rev';
+      lossBtn.innerText = 'LOSS (उल्टा ON)';
+      lossBtn.className = 'mp-loss-btn rev-on';
+    }
+  }
+
+  // LOSS दबाने पर: सीधा -> उल्टा, और दोबारा दबाने पर उल्टा -> सीधा
   function handleLossSwap() {
+    patMode = patMode === 'FOLLOW' ? 'REV' : 'FOLLOW';
+    updateModeUI();
+
     const fEl = document.getElementById('inF');
     const bEl = document.getElementById('inB');
-    const temp = fEl.value;
-    fEl.value = bEl.value;
-    bEl.value = temp;
-    swapped = !swapped;
-    runCalc();
-    document.getElementById('patOut').innerText =
-      `पलट दिया गया: आगे=${fEl.value} , पीछे=${bEl.value}`;
+    if (fEl.value !== '' && bEl.value !== '') {
+      const temp = fEl.value;
+      fEl.value = bEl.value;
+      bEl.value = temp;
+      runCalc();
+    }
+    const modeText = patMode === 'FOLLOW' ? 'सीधा (TREND) चालू' : 'उल्टा (REV) चालू';
+    document.getElementById('patOut').innerText = `मोड बदला: ${modeText}`;
   }
 
   function toggleMini(show) {
@@ -557,19 +581,13 @@
     modeSec = s;
     document.getElementById('c30').className = 'mp-chip' + (s === 30 ? ' on' : '');
     document.getElementById('c60').className = 'mp-chip' + (s === 60 ? ' on' : '');
+    lastPeriodId = '';
     tick();
   }
 
   function togglePatMode() {
     patMode = patMode === 'FOLLOW' ? 'REV' : 'FOLLOW';
-    const btn = document.getElementById('patModeBtn');
-    if (patMode === 'FOLLOW') {
-      btn.innerText = 'TREND';
-      btn.className = 'mp-chip mode-follow';
-    } else {
-      btn.innerText = 'REV';
-      btn.className = 'mp-chip on';
-    }
+    updateModeUI();
     evalPat();
   }
 
@@ -595,46 +613,69 @@
     row.innerHTML = '';
     numValues.forEach((v, i) => {
       const inp = document.createElement('input');
-      inp.type = 'number';
+      inp.type = 'tel';
+      inp.inputMode = 'numeric';
+      inp.maxLength = 1;
+      inp.id = 'numIn_' + i;
       inp.className = 'mp-num-in';
       inp.placeholder = '0-9';
       inp.value = v;
+
       inp.oninput = (e) => {
-        let val = e.target.value;
+        let val = e.target.value.replace(/[^0-9]/g, '');
         if (val.length > 1) val = val.slice(-1);
-        if (val !== '' && (parseInt(val) < 0 || parseInt(val) > 9)) val = '';
         e.target.value = val;
         numValues[i] = val;
+
         if (val !== '') {
           patValues[i] = parseInt(val) >= 5 ? 'B' : 'S';
           renderPat();
+          evalPat();
+          // एक नंबर डालते ही अगला बॉक्स अपने आप खुल जाएगा (Auto-focus)
+          if (i < 4) {
+            const nextEl = document.getElementById('numIn_' + (i + 1));
+            if (nextEl) nextEl.focus();
+          }
         } else {
           patValues[i] = '';
           renderPat();
+          evalPat();
         }
-        evalPat();
       };
+
+      inp.onkeydown = (e) => {
+        if (e.key === 'Backspace' && inp.value === '' && i > 0) {
+          const prevEl = document.getElementById('numIn_' + (i - 1));
+          if (prevEl) prevEl.focus();
+        }
+      };
+
       row.appendChild(inp);
     });
   }
 
-  function clearPat() {
+  function clearPat(isAutoReset) {
     patValues = ['', '', '', '', ''];
     numValues = ['', '', '', '', ''];
-    swapped = false;
+    document.getElementById('inF').value = '';
+    document.getElementById('inB').value = '';
+    lastCalcResult = null;
     renderPat();
     renderNumRow();
-    document.getElementById('patOut').innerText = `B/S चुनें या 0-9 नंबर डालें (मोड: ${patMode === 'FOLLOW' ? 'TREND' : 'REV'})`;
-    tick();
+    const out = document.getElementById('calcOut');
+    out.innerText = "SKIP • SKIP • SKIP";
+    out.style.color = "#ff4d6d";
+    updateMainDisplay("", 0, true);
+    document.getElementById('patOut').innerText = isAutoReset
+      ? `नया राउंड: बॉक्स खाली (${patMode === 'FOLLOW' ? 'TREND' : 'REV'})`
+      : `0-9 नंबर डालें (${patMode === 'FOLLOW' ? 'TREND' : 'REV'})`;
   }
 
-  // 5 नंबर या 5 B/S चुनते ही आगे और पीछे के नंबर ऑटोमेटिक नीचे बॉक्स में भर जाएँगे
   function evalPat() {
     const out = document.getElementById('patOut');
     const filledPat = patValues.filter(Boolean).length;
     const filledNum = numValues.filter(x => x !== '').length;
 
-    // अगर पाँचों नंबर डाले हैं तो सीधे पहला और आख़िरी नंबर उठाएँ
     if (filledNum === 5) {
       let fVal = parseInt(numValues[0]);
       let bVal = parseInt(numValues[4]);
@@ -645,14 +686,13 @@
       }
       document.getElementById('inF').value = fVal;
       document.getElementById('inB').value = bVal;
-      swapped = false;
-      out.innerText = `${patMode === 'FOLLOW' ? 'TREND' : 'REV'} (नंबर): आगे=${fVal} , पीछे=${bVal}`;
+      out.innerText = `${patMode === 'FOLLOW' ? 'TREND' : 'REV (उल्टा)'}: आगे=${fVal} , पीछे=${bVal}`;
       runCalc();
       return;
     }
 
     if (filledPat < 5) {
-      out.innerText = `${filledPat}/5 चुने गए (${patMode === 'FOLLOW' ? 'TREND' : 'REV'})`;
+      out.innerText = `${filledPat}/5 चुने गए (${patMode === 'FOLLOW' ? 'TREND' : 'REV (उल्टा)'})`;
       return;
     }
 
@@ -674,9 +714,8 @@
 
     document.getElementById('inF').value = fVal;
     document.getElementById('inB').value = bVal;
-    swapped = false;
 
-    out.innerText = `${patMode === 'FOLLOW' ? 'TREND' : 'REV'}: B=${bCount} S=${sCount} → बॉक्स: ${fVal} व ${bVal}`;
+    out.innerText = `${patMode === 'FOLLOW' ? 'TREND' : 'REV (उल्टा)'}: B=${bCount} S=${sCount} → ${fVal} व ${bVal}`;
     runCalc();
   }
 
@@ -755,7 +794,7 @@
 
     out.innerText = `${txt} → ${sig}`;
     out.style.color = sig === "BIG" ? "#ffd166" : "#00f5c4";
-    tick();
+    updateMainDisplay(sig, num, false);
   }
 
   function tick() {
@@ -781,11 +820,11 @@
     const fullP = `${y}${mo}${da}${prefix}${String(n).padStart(4, '0')}`;
     document.getElementById('mpPeriod').innerText = fullP;
 
-    if (lastCalcResult) {
-      updateMainDisplay(lastCalcResult.sig, lastCalcResult.num, false);
-    } else {
-      updateMainDisplay("", 0, true);
+    // नया पीरियड शुरू होते ही सारे बॉक्स ऑटोमेटिक खाली (Reset) हो जाएँगे
+    if (lastPeriodId && lastPeriodId !== fullP) {
+      clearPat(true);
     }
+    lastPeriodId = fullP;
   }
 
   function makeDraggable(el, handle, onTap) {
@@ -826,9 +865,9 @@
   makeDraggable(mpEl, document.getElementById('mpHead'));
   makeDraggable(document.getElementById('miniLogo'), document.getElementById('miniLogo'), () => toggleMini(true));
 
+  updateModeUI();
   renderPat();
   renderNumRow();
-  runCalc();
   tick();
   setInterval(tick, 1000);
 </script>
