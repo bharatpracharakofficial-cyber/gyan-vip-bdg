@@ -51,7 +51,7 @@
 
   .mini-panel {
     position: fixed;
-    top: 135px;
+    top: 115px;
     left: 16px;
     width: 304px;
     background: linear-gradient(160deg, #241d4d 0%, #110d2b 52%, #070514 100%);
@@ -253,7 +253,7 @@
     text-shadow: 0 0 6px #00f5c4;
   }
 
-  /* 5-रिज़ल्ट पैटर्न बॉक्स */
+  /* 5-रिज़ल्ट पैटर्न + नंबर बॉक्स */
   .mp-pat-box {
     background: linear-gradient(180deg, #0d0a21, #191438);
     border: 1.5px solid #413870;
@@ -288,7 +288,7 @@
   }
   .mp-pat-btn {
     flex: 1;
-    height: 30px;
+    height: 29px;
     border-radius: 7px;
     border: 1.5px solid #483f7d;
     background: #1a1636;
@@ -306,6 +306,36 @@
     background: linear-gradient(180deg, #00f5c4, #00a896);
     color: #000;
     border-color: #b3fff0;
+  }
+
+  /* 5 नंबर डालने वाले नए बॉक्स (0-9) */
+  .mp-num-row {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 5px;
+  }
+  .mp-num-in {
+    flex: 1;
+    width: 100%;
+    height: 29px;
+    border-radius: 7px;
+    border: 1.5px solid #5a5096;
+    background: #0d0a1f;
+    color: #ffd166;
+    font-size: 13px;
+    font-weight: 900;
+    text-align: center;
+    outline: none;
+    padding: 0;
+  }
+  .mp-num-in:focus {
+    border-color: #00f5c4;
+    background: #181336;
+    box-shadow: 0 0 6px rgba(0,245,196,0.45);
+  }
+  .mp-num-in::placeholder {
+    color: #7067a3;
+    font-size: 10px;
   }
   .mp-pat-out {
     font-size: 9.5px;
@@ -459,14 +489,15 @@
       </div>
     </div>
 
-    <!-- 5-रिज़ल्ट पैटर्न फ़ीचर -->
+    <!-- 5-रिज़ल्ट पैटर्न + नंबर फ़ीचर -->
     <div class="mp-pat-box">
       <div class="mp-pat-head">
-        <span>पिछले 5 रिजल्ट (B/S)</span>
+        <span>पिछले 5 रिजल्ट (B/S व नंबर)</span>
         <button type="button" class="mp-pat-clr" onclick="clearPat()">साफ़ करें</button>
       </div>
       <div class="mp-pat-row" id="patRow"></div>
-      <div class="mp-pat-out" id="patOut">5 में से B/S चुनें (मोड: TREND)</div>
+      <div class="mp-num-row" id="numRow"></div>
+      <div class="mp-pat-out" id="patOut">B/S चुनें या 0-9 नंबर डालें</div>
     </div>
 
     <!-- नीचे वाला नंबर कैलकुलेटर -->
@@ -495,6 +526,7 @@
   let winCount = 0;
   let lastCalcResult = null;
   let patValues = ['', '', '', '', ''];
+  let numValues = ['', '', '', '', ''];
   let patMode = 'FOLLOW'; // 'FOLLOW' (ट्रेंड) या 'REV' (उल्टा)
   let swapped = false;
 
@@ -558,26 +590,75 @@
     });
   }
 
+  function renderNumRow() {
+    const row = document.getElementById('numRow');
+    row.innerHTML = '';
+    numValues.forEach((v, i) => {
+      const inp = document.createElement('input');
+      inp.type = 'number';
+      inp.className = 'mp-num-in';
+      inp.placeholder = '0-9';
+      inp.value = v;
+      inp.oninput = (e) => {
+        let val = e.target.value;
+        if (val.length > 1) val = val.slice(-1);
+        if (val !== '' && (parseInt(val) < 0 || parseInt(val) > 9)) val = '';
+        e.target.value = val;
+        numValues[i] = val;
+        if (val !== '') {
+          patValues[i] = parseInt(val) >= 5 ? 'B' : 'S';
+          renderPat();
+        } else {
+          patValues[i] = '';
+          renderPat();
+        }
+        evalPat();
+      };
+      row.appendChild(inp);
+    });
+  }
+
   function clearPat() {
     patValues = ['', '', '', '', ''];
+    numValues = ['', '', '', '', ''];
     swapped = false;
     renderPat();
-    document.getElementById('patOut').innerText = `5 में से B/S चुनें (मोड: ${patMode === 'FOLLOW' ? 'TREND' : 'REV'})`;
+    renderNumRow();
+    document.getElementById('patOut').innerText = `B/S चुनें या 0-9 नंबर डालें (मोड: ${patMode === 'FOLLOW' ? 'TREND' : 'REV'})`;
     tick();
   }
 
-  // 5 B/S चुनते ही आगे और पीछे के दोनों नंबर अपने आप नीचे बॉक्स में भर जाएँगे
+  // 5 नंबर या 5 B/S चुनते ही आगे और पीछे के नंबर ऑटोमेटिक नीचे बॉक्स में भर जाएँगे
   function evalPat() {
     const out = document.getElementById('patOut');
-    const filled = patValues.filter(Boolean).length;
-    if (filled < 5) {
-      out.innerText = `${filled}/5 चुने गए (मोड: ${patMode === 'FOLLOW' ? 'TREND' : 'REV'})`;
+    const filledPat = patValues.filter(Boolean).length;
+    const filledNum = numValues.filter(x => x !== '').length;
+
+    // अगर पाँचों नंबर डाले हैं तो सीधे पहला और आख़िरी नंबर उठाएँ
+    if (filledNum === 5) {
+      let fVal = parseInt(numValues[0]);
+      let bVal = parseInt(numValues[4]);
+      if (patMode === 'REV') {
+        const tmp = fVal;
+        fVal = bVal;
+        bVal = tmp;
+      }
+      document.getElementById('inF').value = fVal;
+      document.getElementById('inB').value = bVal;
+      swapped = false;
+      out.innerText = `${patMode === 'FOLLOW' ? 'TREND' : 'REV'} (नंबर): आगे=${fVal} , पीछे=${bVal}`;
+      runCalc();
       return;
     }
+
+    if (filledPat < 5) {
+      out.innerText = `${filledPat}/5 चुने गए (${patMode === 'FOLLOW' ? 'TREND' : 'REV'})`;
+      return;
+    }
+
     const bCount = patValues.filter(x => x === 'B').length;
     const sCount = 5 - bCount;
 
-    // पहले (आगे) और आख़िरी (पीछे) नंबर को 5 B/S पैटर्न से निकालें
     let firstNum = 0;
     let lastNum = 0;
     patValues.forEach((v, idx) => {
@@ -585,11 +666,9 @@
       if (v === 'S') lastNum += (idx + 1);
     });
 
-    // बॉक्स में 1 से 9 के बीच साफ़ नंबर रखें
     firstNum = (firstNum % 9) + 1;
     lastNum = (lastNum % 9) + 1;
 
-    // अगर REV मोड है तो नंबर अपने आप पलट जाएँगे
     let fVal = patMode === 'FOLLOW' ? firstNum : lastNum;
     let bVal = patMode === 'FOLLOW' ? lastNum : firstNum;
 
@@ -748,6 +827,7 @@
   makeDraggable(document.getElementById('miniLogo'), document.getElementById('miniLogo'), () => toggleMini(true));
 
   renderPat();
+  renderNumRow();
   runCalc();
   tick();
   setInterval(tick, 1000);
