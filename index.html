@@ -1,560 +1,269 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Gyan VIP BDG</title>
-<link rel="manifest" href="manifest.json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VISHNOI VIP – BIG SMALL Pattern Tracker</title>
 <style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    background: #0b0e17;
-    font-family: Arial, sans-serif;
-    color: #fff;
-    overflow: hidden;
-  }
-
-  .bg-frame {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: none;
-    z-index: 1;
-    background: #0b0e17;
-  }
-
-  .mini-logo {
-    position: fixed;
-    top: 180px;
-    right: 12px;
-    width: 54px;
-    height: 54px;
-    border-radius: 50%;
-    background: linear-gradient(145deg, #4f3a0b, #1a1203);
-    border: 2.5px solid #ffd166;
-    box-shadow: 0 8px 18px rgba(0,0,0,0.8), 0 0 12px rgba(255,209,102,0.45), inset 0 2px 4px rgba(255,209,102,0.5);
-    z-index: 99998;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: move;
-    touch-action: none;
-    user-select: none;
-  }
-  .mini-logo span { font-size: 8px; font-weight: 900; color: #ffd166; line-height: 1.08; text-align: center; }
-
-  .mini-panel {
-    position: fixed;
-    top: 165px;
-    left: 16px;
-    width: 304px;
-    background: linear-gradient(160deg, #241d4d 0%, #110d2b 52%, #070514 100%);
-    border: 2.5px solid #ffd166;
-    border-radius: 22px;
-    padding: 12px 13px 13px;
-    z-index: 99999;
-    display: block;
-    text-align: center;
-    user-select: none;
-    box-shadow:
-      0 18px 38px rgba(0, 0, 0, 0.9),
-      0 0 24px rgba(255, 209, 102, 0.32),
-      0 0 40px rgba(102, 77, 255, 0.22),
-      inset 0 2px 4px rgba(255, 255, 255, 0.2),
-      inset 0 -4px 8px rgba(0, 0, 0, 0.7);
-  }
-  .mp-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 9px;
-    padding: 2px 4px 7px;
-    cursor: move;
-    touch-action: none;
-    border-bottom: 1.5px solid rgba(255, 209, 102, 0.28);
-  }
-  .mp-title {
-    font-size: 11.5px;
-    font-weight: 900;
-    color: #ffd166;
-    letter-spacing: 0.9px;
-    text-shadow: 0 0 8px rgba(255,209,102,0.55);
-  }
-  .mp-hide {
-    background: linear-gradient(145deg, #ff708c, #d61f45);
-    color: #fff;
-    border: none;
-    border-radius: 7px;
-    padding: 3px 9px;
-    font-size: 10px;
-    font-weight: 900;
-    cursor: pointer;
-    box-shadow: 0 3px 0 #820e26;
-  }
-  .mp-hide:active { transform: translateY(2px); box-shadow: 0 1px 0 #820e26; }
-
-  .mp-controls { display: flex; gap: 8px; margin-bottom: 9px; }
-  .mp-chip {
-    flex: 1;
-    padding: 7px 2px;
-    font-size: 10.5px;
-    font-weight: 900;
-    border-radius: 9px;
-    border: 1.5px solid #443c73;
-    background: linear-gradient(180deg, #2d2659, #171333);
-    color: #cdc7eb;
-    cursor: pointer;
-    box-shadow: 0 3px 0 #080614;
-    letter-spacing: 0.4px;
-  }
-  .mp-chip.on {
-    background: linear-gradient(180deg, #00f5c4, #00b894);
-    color: #000;
-    border-color: #99ffee;
-    box-shadow: 0 3px 0 #006652, 0 0 10px rgba(0,245,196,0.35);
-  }
-  .mp-chip:active { transform: translateY(2px); box-shadow: none; }
-
-  .mp-res {
-    position: relative;
-    background:
-      radial-gradient(circle, rgba(255,255,255,0.035) 1px, transparent 1px),
-      linear-gradient(180deg, #04030b 0%, #0d0a21 50%, #04030b 100%);
-    background-size: 4px 4px, 100% 100%;
-    border: 2px solid #ffd166;
-    border-radius: 15px;
-    padding: 10px 8px;
-    margin-bottom: 10px;
-    box-shadow:
-      0 0 16px rgba(255, 209, 102, 0.28),
-      inset 0 6px 16px rgba(0,0,0,0.96),
-      inset 0 0 16px rgba(102, 77, 255, 0.28);
-    overflow: hidden;
-  }
-  .mp-main-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 7px;
-    position: relative;
-    z-index: 2;
-  }
-  .mp-num-badge {
-    font-family: 'Courier New', monospace;
-    font-size: 24px;
-    font-weight: 900;
-    color: #fff;
-    background: #070614;
-    border: 2px solid #ffd166;
-    border-radius: 10px;
-    padding: 3px 10px;
-    min-width: 42px;
-    flex-shrink: 0;
-    text-shadow: 0 0 7px #ffd166, 0 0 14px #ffd166;
-    box-shadow: inset 0 3px 8px rgba(0,0,0,0.9);
-  }
-
-  .led-window {
-    flex: 1;
-    overflow: hidden;
-    background: #030208;
-    border: 1.5px solid #352e61;
-    border-radius: 9px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    box-shadow: inset 0 2px 10px rgba(0,0,0,0.95);
-  }
-  .led-track {
-    display: inline-block;
-    white-space: nowrap;
-    font-family: 'Courier New', monospace;
-    font-size: 24px;
-    font-weight: 900;
-    letter-spacing: 2px;
-    padding-left: 100%;
-    animation: ledScroll 4.5s linear infinite;
-    color: #00f5c4;
-    text-shadow:
-      0 0 7px #00f5c4,
-      0 0 15px #00f5c4,
-      0 0 24px rgba(0,245,196,0.75);
-  }
-  .led-track.big-led {
-    color: #ffd166;
-    text-shadow:
-      0 0 7px #ffd166,
-      0 0 15px #ffd166,
-      0 0 24px rgba(255,209,102,0.8);
-  }
-  .led-track.skip-led {
-    color: #ff4d6d;
-    font-size: 19px;
-    animation: ledScroll 5s linear infinite;
-    text-shadow:
-      0 0 7px #ff4d6d,
-      0 0 15px #ff4d6d;
-  }
-  @keyframes ledScroll {
-    0%   { transform: translateX(0%); }
-    100% { transform: translateX(-100%); }
-  }
-
-  .mp-col-badge {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 9px;
-    font-weight: 900;
-    background: #070614;
-    border: 1.5px solid #443c73;
-    border-radius: 9px;
-    padding: 5px 7px;
-    flex-shrink: 0;
-  }
-  .mp-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    display: inline-block;
-    box-shadow: 0 0 9px currentColor;
-  }
-  .mp-sub {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 5px;
-    font-family: 'Courier New', monospace;
-    font-size: 10px;
-    color: #ffd166;
-    margin-top: 8px;
-    font-weight: bold;
-  }
-  #mpPeriod { letter-spacing: 0.4px; white-space: nowrap; }
-  .mp-time {
-    color: #00f5c4;
-    background: #070614;
-    padding: 2px 7px;
-    border-radius: 6px;
-    border: 1px solid #00f5c477;
-    flex-shrink: 0;
-    text-shadow: 0 0 6px #00f5c4;
-  }
-
-  .mp-calc-box {
-    background: linear-gradient(180deg, #0d0a21, #191438);
-    border: 1.5px solid #413870;
-    border-radius: 14px;
-    padding: 9px 8px;
-    margin-bottom: 10px;
-    box-shadow: inset 0 4px 10px rgba(0,0,0,0.8);
-  }
-  .mp-calc-row {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 7px;
-  }
-  .mp-calc-in {
-    width: 82px;
-    height: 46px;
-    background: #1f1942;
-    border: 2px solid #ffd16699;
-    border-radius: 10px;
-    color: #fff;
-    font-size: 22px;
-    font-weight: 900;
-    text-align: center;
-    padding: 4px;
-    outline: none;
-    box-shadow: inset 0 3px 8px rgba(0,0,0,0.8), 0 0 8px rgba(255,209,102,0.12);
-  }
-  .mp-calc-in:focus {
-    border-color: #00f5c4;
-    box-shadow: inset 0 3px 8px rgba(0,0,0,0.8), 0 0 10px rgba(0,245,196,0.45);
-  }
-  .mp-calc-in::placeholder { color: #9c92d4; font-size: 12px; }
-  .mp-ops { display: flex; flex: 1; gap: 4px; }
-  .mp-op {
-    flex: 1;
-    height: 46px;
-    background: linear-gradient(180deg, #322a66, #191436);
-    border: 1.5px solid #524694;
-    border-radius: 9px;
-    color: #ffd166;
-    font-size: 15px;
-    font-weight: 900;
-    cursor: pointer;
-    box-shadow: 0 3px 0 #090714;
-  }
-  .mp-op.on {
-    background: linear-gradient(180deg, #ffe294, #f5b727);
-    color: #000;
-    border-color: #fff3cc;
-    box-shadow: 0 3px 0 #8f6500, 0 0 10px rgba(255,209,102,0.35);
-  }
-  .mp-op:active { transform: translateY(2px); box-shadow: none; }
-  .mp-calc-out {
-    font-size: 11px;
-    font-weight: 900;
-    color: #00f5c4;
-    background: #060412;
-    border: 1.5px solid #352e61;
-    border-radius: 8px;
-    padding: 5px 6px;
-    min-height: 26px;
-    letter-spacing: 0.3px;
-  }
-
-  .mp-win-btn {
-    width: 100%;
-    padding: 9px 6px;
-    border: 1.5px solid rgba(255,209,102,0.65);
-    border-radius: 11px;
-    background: linear-gradient(180deg, #8b33d6, #4c0cb3);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    cursor: pointer;
-    box-shadow: 0 4px 0 #2b0666, 0 8px 16px rgba(0,0,0,0.55);
-  }
-  .mp-win-btn:active {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 #2b0666;
-  }
+:root{font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;color:#f5f5f5;background:#101318}
+*{box-sizing:border-box}
+body{margin:0;padding:18px;max-width:620px;margin:auto}
+h1{font-size:22px;margin:4px 0 6px;color:#f5c84c}
+p{color:#b9c0ca;line-height:1.5}
+.card{background:#1d232c;border:1px solid #343c48;border-radius:16px;padding:16px;margin:14px 0}
+.small{font-size:13px;color:#aab3bf}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+button{border:0;border-radius:12px;padding:13px 10px;font-size:15px;font-weight:700;cursor:pointer}
+.big{background:#e89b22;color:#161616}
+.sm{background:#398bdb;color:white}
+.neutral{background:#343d49;color:white}
+.pill{display:inline-block;border-radius:999px;padding:6px 12px;background:#303946;color:#dce3eb;font-size:13px}
+.stat{font-size:25px;font-weight:800}
+.green{color:#56d69a}
+.blue{color:#73b9ff}
+.yellow{color:#f5c84c}
+.red{color:#ff5c77}
+.violet{color:#c084fc}
+.result-box{
+  background:#11161f;
+  border:1.5px solid #3d4859;
+  border-radius:14px;
+  padding:14px;
+  margin-top:12px;
+  text-align:center;
+}
+.result-main{
+  font-size:30px;
+  font-weight:900;
+  margin-bottom:8px;
+}
+.result-meta{
+  display:flex;
+  justify-content:center;
+  gap:14px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin-top:6px;
+}
+.num-badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  font-size:22px;
+  font-weight:900;
+  background:#1e2633;
+  border:2px solid #f5c84c;
+  color:#f5c84c;
+}
+.col-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:8px 14px;
+  border-radius:999px;
+  background:#1e2633;
+  border:1.5px solid #3d4859;
+  font-size:15px;
+  font-weight:800;
+}
+.dot{
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  display:inline-block;
+}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:9px 5px;border-bottom:1px solid #343c48;text-align:left}
 </style>
 </head>
 <body>
+<h1>VISHNOI VIP – BIG / SMALL</h1>
+<p>मोबाइल डेमो ट्रैकर · केवल पुराने रिजल्ट का रिकॉर्ड और रणनीति की जाँच। यह हैक या अगला रिजल्ट बताने वाला टूल नहीं है।</p>
 
-  <iframe class="bg-frame" id="bdgFrame" src="https://bdg521.com/#/login" loading="eager" title="BDG Game"></iframe>
+<section class="card">
+<h3>1) पिछले 5 रिजल्ट डालें</h3>
+<p class="small">सबसे पुराना पहले और सबसे नया आखिर में चुनें।</p>
+<div class="row" id="slots"></div>
+<p class="small" id="count">0/5 रिजल्ट चुने गए</p>
+<button class="neutral" style="width:100%" onclick="clearInputs()">इनपुट साफ करें</button>
+</section>
 
-  <div class="mini-logo" id="miniLogo">
-    <span>♛<br>GYAN<br>VIP</span>
+<section class="card">
+<h3>2) Reverse Pattern का डेमो संकेत (नंबर और कलर सहित)</h3>
+<div class="row">
+<div><span class="pill">BIG</span><div class="stat yellow" id="bigCount">0</div></div>
+<div><span class="pill">SMALL</span><div class="stat blue" id="smallCount">0</div></div>
+</div>
+
+<div class="result-box">
+  <div id="guess" class="result-main">5 रिजल्ट चुनें</div>
+  <div class="result-meta" id="metaRow" style="display:none;">
+    <div class="num-badge" id="guessNum">-</div>
+    <div class="col-badge">
+      <span class="dot" id="colDot"></span>
+      <span id="guessCol">-</span>
+    </div>
   </div>
+</div>
 
-  <div class="mini-panel" id="miniPanel">
-    <div class="mp-head" id="mpHead">
-      <div class="mp-title">✦ GYAN VIP BDG 3D</div>
-      <button type="button" class="mp-hide" onclick="toggleMini(false)">X</button>
-    </div>
+<p class="small" id="explain">पाँचों रिजल्ट चुनने पर उल्टा नियम BIG/SMALL, नंबर और कलर दिखाएगा। यह भविष्यवाणी नहीं है।</p>
+</section>
 
-    <div class="mp-controls">
-      <button type="button" class="mp-chip" id="c30" onclick="setMode(30)">30s</button>
-      <button type="button" class="mp-chip on" id="c60" onclick="setMode(60)">1m</button>
-    </div>
+<section class="card">
+<h3>3) अगला वास्तविक रिजल्ट दर्ज करें</h3>
+<div class="row">
+<button class="big" onclick="record('BIG')">BIG आया</button>
+<button class="sm" onclick="record('SMALL')">SMALL आया</button>
+</div>
+<p class="small">पहले 5 रिजल्ट चुनें। संकेत बनने पर अगला वास्तविक रिजल्ट दर्ज करें।</p>
+</section>
 
-    <div class="mp-res">
-      <div class="mp-main-row">
-        <div class="mp-num-badge" id="mpNum">-</div>
-        <div class="led-window">
-          <div class="led-track skip-led" id="mpSig">SKIP • SKIP • SKIP</div>
-        </div>
-        <div class="mp-col-badge">
-          <span class="mp-dot" id="mpDot" style="background:#ff4d6d; color:#ff4d6d;"></span>
-          <span id="mpColTxt" style="color:#ff4d6d;">SKIP</span>
-        </div>
-      </div>
-      <div class="mp-sub">
-        <span id="mpPeriod">20261229100010000</span>
-        <span class="mp-time" id="mpTime">00s</span>
-      </div>
-    </div>
+<section class="card">
+<h3>टेस्ट का रिकॉर्ड</h3>
+<div class="row">
+<div><div class="stat" id="total">0</div><span class="small">कुल टेस्ट</span></div>
+<div><div class="stat green" id="wins">0</div><span class="small">सही संकेत</span></div>
+<div><div class="stat" id="rate">—</div><span class="small">सही %</span></div>
+</div>
+<div style="overflow-x:auto;margin-top:12px">
+<table><thead><tr><th>#</th><th>संकेत</th><th>वास्तविक</th><th>नतीजा</th></tr></thead><tbody id="history"><tr><td colspan="4">अभी कोई टेस्ट दर्ज नहीं।</td></tr></tbody></table>
+</div>
+<button class="neutral" style="width:100%;margin-top:12px" onclick="resetAll()">पूरा रिकॉर्ड मिटाएँ</button>
+</section>
 
-    <div class="mp-calc-box">
-      <div class="mp-calc-row">
-        <input type="number" class="mp-calc-in" id="inF" placeholder="आगे" oninput="runCalc()" value="7">
-        <div class="mp-ops">
-          <button type="button" class="mp-op on" id="opMD" onclick="setOp('MD')" title="f - b ÷ 5">-</button>
-          <button type="button" class="mp-op" id="opDiv" onclick="setOp('DIV')" title="f ÷ b">÷</button>
-          <button type="button" class="mp-op" id="opPct" onclick="setOp('PCT')" title="f - b%">%</button>
-        </div>
-        <input type="number" class="mp-calc-in" id="inB" placeholder="पीछे" oninput="runCalc()" value="5">
-      </div>
-      <div class="mp-calc-out" id="calcOut">7 - 5÷5 = 6 → BIG</div>
-    </div>
-
-    <button type="button" class="mp-win-btn" id="winCounterBtn" onclick="addWin()">WIN 0</button>
-  </div>
+<p class="small">ध्यान दें: अगर राउंड स्वतंत्र और निष्पक्ष हों, तो पिछले नतीजों से अगला BIG/SMALL तय नहीं होता। नुकसान की भरपाई के लिए बेट न बढ़ाएँ।</p>
 
 <script>
-  let modeSec = 60, calcOp = "MD";
-  let winCount = 0;
-  let lastCalcResult = null;
+const slotsEl = document.getElementById('slots');
+let values = Array(5).fill('');
+let records = [];
 
-  function addWin() {
-    if (winCount < 100) winCount++;
-    document.getElementById('winCounterBtn').innerText = 'WIN ' + winCount;
+function renderSlots() {
+  slotsEl.innerHTML = '';
+  values.forEach((v, i) => {
+    const wrap = document.createElement('div');
+    const label = document.createElement('div');
+    label.className = 'small';
+    label.style.marginBottom = '4px';
+    label.textContent = 'रिजल्ट ' + (i + 1);
+    const btn = document.createElement('button');
+    btn.className = v === 'BIG' ? 'big' : v === 'SMALL' ? 'sm' : 'neutral';
+    btn.style.width = '100%';
+    btn.textContent = v || 'चुनें';
+    btn.onclick = () => {
+      values[i] = v === '' ? 'BIG' : v === 'BIG' ? 'SMALL' : '';
+      renderSlots();
+      update();
+    };
+    wrap.append(label, btn);
+    slotsEl.append(wrap);
+  });
+}
+
+function getColorInfo(num) {
+  if (num === 0 || num === 5) return { name: 'VIOLET', hex: '#c084fc', cls: 'violet' };
+  if (num % 2 === 0) return { name: 'RED', hex: '#ff5c77', cls: 'red' };
+  return { name: 'GREEN', hex: '#56d69a', cls: 'green' };
+}
+
+function getDemoSignal() {
+  if (values.some(v => !v)) return null;
+  const b = values.filter(v => v === 'BIG').length;
+  const s = 5 - b;
+  const side = b > s ? 'SMALL' : 'BIG';
+
+  // डेमो नंबर गणना (आपके चुने हुए 5 रिजल्ट के पैटर्न से 0-9 में स्थिर नंबर)
+  let score = 0;
+  values.forEach((v, idx) => {
+    if (v === 'BIG') score += (idx + 1);
+  });
+  const num = side === 'SMALL' ? (score % 5) : (5 + (score % 5));
+  const color = getColorInfo(num);
+
+  return { side, num, color };
+}
+
+function update() {
+  const b = values.filter(v => v === 'BIG').length;
+  const s = values.filter(v => v === 'SMALL').length;
+  const sig = getDemoSignal();
+
+  document.getElementById('bigCount').textContent = b;
+  document.getElementById('smallCount').textContent = s;
+  document.getElementById('count').textContent = values.filter(Boolean).length + '/5 रिजल्ट चुने गए';
+
+  const el = document.getElementById('guess');
+  const metaRow = document.getElementById('metaRow');
+  const numEl = document.getElementById('guessNum');
+  const colEl = document.getElementById('guessCol');
+  const dotEl = document.getElementById('colDot');
+
+  if (!sig) {
+    el.textContent = '5 रिजल्ट चुनें';
+    el.className = 'result-main';
+    metaRow.style.display = 'none';
+    document.getElementById('explain').textContent = 'सबसे पुराना से सबसे नया क्रम रखें। पाँचों चुनते ही BIG/SMALL, नंबर और कलर दिख जाएगा।';
+    return;
   }
 
-  function toggleMini(show) {
-    document.getElementById('miniPanel').style.display = show ? 'block' : 'none';
-    document.getElementById('miniLogo').style.display = show ? 'none' : 'flex';
+  el.textContent = sig.side;
+  el.className = 'result-main ' + (sig.side === 'BIG' ? 'yellow' : 'blue');
+
+  numEl.textContent = sig.num;
+  colEl.textContent = sig.color.name;
+  colEl.className = sig.color.cls;
+  dotEl.style.background = sig.color.hex;
+  metaRow.style.display = 'flex';
+
+  document.getElementById('explain').textContent =
+    `चुने हुए 5 रिजल्ट पर रिवर्स नियम से डेमो संकेत: ${sig.side} • नंबर ${sig.num} • कलर ${sig.color.name}। यह भविष्यवाणी नहीं है।`;
+}
+
+function record(actual) {
+  const sig = getDemoSignal();
+  if (!sig) {
+    alert('पहले पाँचों रिजल्ट चुनें।');
+    return;
   }
+  records.unshift({ g: `${sig.side} (${sig.num})`, actual, ok: sig.side === actual });
+  renderRecords();
+  values = [...values.slice(1), actual];
+  renderSlots();
+  update();
+}
 
-  function setMode(s) {
-    modeSec = s;
-    document.getElementById('c30').className = 'mp-chip' + (s === 30 ? ' on' : '');
-    document.getElementById('c60').className = 'mp-chip' + (s === 60 ? ' on' : '');
-    tick();
+function renderRecords() {
+  const total = records.length;
+  const wins = records.filter(x => x.ok).length;
+  document.getElementById('total').textContent = total;
+  document.getElementById('wins').textContent = wins;
+  document.getElementById('rate').textContent = total ? Math.round(wins / total * 100) + '%' : '—';
+  document.getElementById('history').innerHTML = records.length
+    ? records.map((r, i) => `<tr><td>${total - i}</td><td>${r.g}</td><td>${r.actual}</td><td class="${r.ok ? 'green' : 'yellow'}">${r.ok ? 'सही' : 'गलत'}</td></tr>`).join('')
+    : '<tr><td colspan="4">अभी कोई टेस्ट दर्ज नहीं।</td></tr>';
+}
+
+function clearInputs() {
+  values = Array(5).fill('');
+  renderSlots();
+  update();
+}
+
+function resetAll() {
+  if (confirm('क्या पूरा टेस्ट रिकॉर्ड मिटाना है?')) {
+    records = [];
+    clearInputs();
+    renderRecords();
   }
+}
 
-  function setOp(op) {
-    calcOp = op;
-    document.getElementById('opMD').className = 'mp-op' + (op === 'MD' ? ' on' : '');
-    document.getElementById('opDiv').className = 'mp-op' + (op === 'DIV' ? ' on' : '');
-    document.getElementById('opPct').className = 'mp-op' + (op === 'PCT' ? ' on' : '');
-    runCalc();
-  }
-
-  function updateMainDisplay(sig, num, isSkip) {
-    const sigEl = document.getElementById('mpSig');
-    const numEl = document.getElementById('mpNum');
-    const dotEl = document.getElementById('mpDot');
-    const colEl = document.getElementById('mpColTxt');
-
-    if (isSkip) {
-      numEl.innerText = "-";
-      sigEl.innerText = "SKIP • SKIP • SKIP";
-      sigEl.className = "led-track skip-led";
-      dotEl.style.background = "#ff4d6d";
-      dotEl.style.color = "#ff4d6d";
-      colEl.innerText = "SKIP";
-      colEl.style.color = "#ff4d6d";
-      return;
-    }
-
-    const col = (num === 0 || num === 5) ? "VIOLET" : (num % 2 === 0 ? "RED" : "GREEN");
-    const dotColor = col === "RED" ? "#ff4d6d" : (col === "GREEN" ? "#00e676" : "#b388ff");
-
-    numEl.innerText = num;
-    sigEl.innerText = `${sig}  •  ${sig}  •  ${sig}`;
-    sigEl.className = sig === "BIG" ? "led-track big-led" : "led-track";
-    dotEl.style.background = dotColor;
-    dotEl.style.color = dotColor;
-    colEl.innerText = col;
-    colEl.style.color = dotColor;
-  }
-
-  function runCalc() {
-    const f = parseFloat(document.getElementById('inF').value);
-    const b = parseFloat(document.getElementById('inB').value);
-    const out = document.getElementById('calcOut');
-
-    if (isNaN(f) || isNaN(b)) {
-      lastCalcResult = null;
-      out.innerText = "SKIP • SKIP • SKIP";
-      out.style.color = "#ff4d6d";
-      updateMainDisplay("", 0, true);
-      return;
-    }
-
-    let val = 0, txt = "";
-    if (calcOp === 'MD') {
-      val = +(f - (b / 5)).toFixed(2);
-      txt = `${f} - ${b}÷5 = ${val}`;
-    } else if (calcOp === 'DIV') {
-      if (b === 0) {
-        lastCalcResult = null;
-        out.innerText = "0 से भाग नहीं होता";
-        out.style.color = "#ff4d6d";
-        updateMainDisplay("", 0, true);
-        return;
-      }
-      val = +(f / b).toFixed(2);
-      txt = `${f} ÷ ${b} = ${val}`;
-    } else if (calcOp === 'PCT') {
-      val = +(f - (f * b / 100)).toFixed(2);
-      txt = `${f} - ${b}% = ${val}`;
-    }
-
-    const num = Math.abs(Math.floor(val)) % 10;
-    const sig = num >= 5 ? "BIG" : "SMALL";
-    lastCalcResult = { sig, num };
-
-    out.innerText = `${txt} → ${sig}`;
-    out.style.color = sig === "BIG" ? "#ffd166" : "#00f5c4";
-    tick();
-  }
-
-  function tick() {
-    const now = new Date();
-    const y = now.getUTCFullYear();
-    const mo = String(now.getUTCMonth() + 1).padStart(2, '0');
-    const da = String(now.getUTCDate()).padStart(2, '0');
-    const um = now.getUTCHours() * 60 + now.getUTCMinutes();
-    const us = now.getUTCSeconds();
-
-    let n, rem, prefix;
-    if (modeSec === 60) {
-      n = um + 1;
-      rem = 60 - us;
-      prefix = '10001';
-    } else {
-      n = Math.floor((um * 60 + us) / 30) + 1;
-      rem = 30 - (us % 30);
-      prefix = '10005';
-    }
-
-    document.getElementById('mpTime').innerText = String(rem).padStart(2, '0') + 's';
-    const fullP = `${y}${mo}${da}${prefix}${String(n).padStart(4, '0')}`;
-    document.getElementById('mpPeriod').innerText = fullP;
-
-    if (lastCalcResult) {
-      updateMainDisplay(lastCalcResult.sig, lastCalcResult.num, false);
-    } else {
-      updateMainDisplay("", 0, true);
-    }
-  }
-
-  function makeDraggable(el, handle, onTap) {
-    let dragging = false, moved = false, sx = 0, sy = 0, sl = 0, st = 0;
-    function start(e) {
-      if (e.target.closest('button') || e.target.closest('input')) return;
-      const pt = e.touches ? e.touches[0] : e;
-      dragging = true; moved = false;
-      sx = pt.clientX; sy = pt.clientY;
-      const r = el.getBoundingClientRect();
-      sl = r.left; st = r.top;
-    }
-    function move(e) {
-      if (!dragging) return;
-      const pt = e.touches ? e.touches[0] : e;
-      const dx = pt.clientX - sx, dy = pt.clientY - sy;
-      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-      el.style.left = Math.max(0, Math.min(sl + dx, window.innerWidth - el.offsetWidth)) + 'px';
-      el.style.top = Math.max(0, Math.min(st + dy, window.innerHeight - el.offsetHeight)) + 'px';
-      el.style.right = 'auto';
-      if (e.cancelable) e.preventDefault();
-    }
-    function end() {
-      if (!dragging) return;
-      dragging = false;
-      if (!moved && typeof onTap === 'function') onTap();
-    }
-    handle.addEventListener('touchstart', start, { passive: true });
-    window.addEventListener('touchmove', move, { passive: false });
-    window.addEventListener('touchend', end);
-    handle.addEventListener('mousedown', start);
-    window.addEventListener('mousemove', move);
-    window.addEventListener('mouseup', end);
-  }
-
-  const mpEl = document.getElementById('miniPanel');
-  mpEl.style.left = Math.max(10, (window.innerWidth - 304) / 2) + 'px';
-  makeDraggable(mpEl, document.getElementById('mpHead'));
-  makeDraggable(document.getElementById('miniLogo'), document.getElementById('miniLogo'), () => toggleMini(true));
-
-  runCalc();
-  tick();
-  setInterval(tick, 1000);
+renderSlots();
+update();
+renderRecords();
 </script>
 </body>
 </html>
